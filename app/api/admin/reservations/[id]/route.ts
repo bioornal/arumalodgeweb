@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getAdminUser } from "@/lib/admin/auth";
 import { getReservationById, setReservationStatus } from "@/lib/reservation/reservations.server";
 import { confirmEvent, deleteEvent } from "@/lib/reservation/calendar.server";
-import { sendConfirmationEmailOnce } from "@/lib/reservation/email.server";
+import { sendConfirmationEmailOnce } from "@/lib/reservation/email/guest";
 import type { UnitId } from "@/lib/reservation/reducer";
 
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -31,8 +31,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     if (action === "confirm") {
       await confirmEvent(r.unit_id as UnitId, r.calendar_event_id);
       await setReservationStatus(id, "confirmed");
-      try { await sendConfirmationEmailOnce(r.code); }
-      catch (err) { console.error("[admin] email fallo:", err instanceof Error ? err.message : err); }
+      await sendConfirmationEmailOnce(r.code);
     } else {
       await deleteEvent(r.unit_id as UnitId, r.calendar_event_id);
       await setReservationStatus(id, "released");

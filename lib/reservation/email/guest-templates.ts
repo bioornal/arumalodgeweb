@@ -1,3 +1,5 @@
+import { esc, money } from "./format";
+
 export type EmailLocale = "es" | "en" | "pt";
 
 export type ConfirmationEmailInput = {
@@ -57,21 +59,11 @@ const COPY: Record<EmailLocale, Copy> = {
   },
 };
 
-function esc(s: string): string {
-  return s.replace(/[&<>"']/g, (c) =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!),
-  );
-}
-
 function fmtDate(iso: string, locale: EmailLocale): string {
   const [y, m, d] = iso.split("-").map(Number);
   return new Intl.DateTimeFormat(LOCALE_TAG[locale], {
     day: "numeric", month: "long", year: "numeric",
   }).format(new Date(y, m - 1, d));
-}
-
-function money(total: number): string {
-  return `$${new Intl.NumberFormat("es-AR").format(total)}`;
 }
 
 export function buildConfirmationEmail(input: ConfirmationEmailInput): BuiltEmail {

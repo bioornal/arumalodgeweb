@@ -14,7 +14,7 @@ import { isValidEmail } from "@/lib/reservation/validation";
 import { insertReservation, generateUniqueBookingCode } from "@/lib/reservation/reservations.server";
 import { isWhatsAppBookingMode } from "@/lib/booking-mode";
 import { getBookingMode } from "@/lib/site-settings.server";
-import { sendConfirmationEmailOnce } from "@/lib/reservation/email.server";
+import { sendConfirmationEmailOnce } from "@/lib/reservation/email/guest";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
 import type { UnitId } from "@/lib/reservation/reducer";
 
@@ -199,8 +199,7 @@ export async function POST(req: Request) {
     } catch (err) {
       console.error("[payments] persist supabase (approved) fallo:", err instanceof Error ? err.message : err);
     }
-    try { await sendConfirmationEmailOnce(code); }
-    catch (err) { console.error("[payments] email fallo:", err instanceof Error ? err.message : err); }
+    await sendConfirmationEmailOnce(code);
     return NextResponse.json({ status: "approved", code, unitId, checkIn, checkOut, guests, total });
   }
 

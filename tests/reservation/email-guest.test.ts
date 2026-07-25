@@ -11,7 +11,7 @@ vi.mock("@/lib/reservation/reservations.server", () => ({
   markConfirmationEmailSent: (...a: unknown[]) => markConfirmationEmailSent(...a),
 }));
 
-import { sendConfirmationEmailOnce } from "@/lib/reservation/email.server";
+import { sendConfirmationEmailOnce } from "@/lib/reservation/email/guest";
 
 const ROW = {
   code: "ARM-2026-AB12", unit_name: "Casa Tatú", first_name: "Juan",

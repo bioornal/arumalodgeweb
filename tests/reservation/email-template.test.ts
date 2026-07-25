@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildConfirmationEmail } from "@/lib/reservation/email-template";
+import { buildConfirmationEmail } from "@/lib/reservation/email/guest-templates";
 
 const base = {
   code: "ARM-2026-AB12",

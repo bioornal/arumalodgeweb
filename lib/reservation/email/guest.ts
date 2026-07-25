@@ -1,6 +1,6 @@
-import { Resend } from "resend";
 import { markConfirmationEmailSent } from "@/lib/reservation/reservations.server";
-import { buildConfirmationEmail, type EmailLocale } from "@/lib/reservation/email-template";
+import { buildConfirmationEmail, type EmailLocale } from "./guest-templates";
+import { sendEmail } from "./client";
 
 function normLocale(v: unknown): EmailLocale {
   return v === "en" || v === "pt" ? v : "es";
@@ -9,12 +9,10 @@ function normLocale(v: unknown): EmailLocale {
 /**
  * Envía el email de confirmación al huésped, exactamente una vez por reserva.
  * - Deduplica vía markConfirmationEmailSent (flip atómico).
- * - Fail-soft: cualquier error se loguea y NO se propaga.
- * - Sin RESEND_API_KEY: no-op (no marca, para no perder el envío al configurar).
+ * - Sin RESEND_API_KEY: no-op SIN marcar, para no perder el envío al configurar.
  */
 export async function sendConfirmationEmailOnce(code: string): Promise<void> {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
+  if (!process.env.RESEND_API_KEY) {
     console.warn(`[email] RESEND_API_KEY ausente; no se envía confirmación (code ${code})`);
     return;
   }
@@ -40,11 +38,11 @@ export async function sendConfirmationEmailOnce(code: string): Promise<void> {
       miReservaUrl,
     });
 
-    const resend = new Resend(apiKey);
-    const from = process.env.ARUMA_EMAIL_FROM ?? "Aruma Lodge <onboarding@resend.dev>";
-    const { error } = await resend.emails.send({ from, to: row.email, subject, html, text });
-    if (error) console.error(`[email] Resend error (code ${code}):`, error);
+    await sendEmail({ to: row.email, subject, html, text });
   } catch (err) {
-    console.error(`[email] envío fallo (code ${code}):`, err instanceof Error ? err.message : err);
+    console.error(
+      `[email] confirmación falló (code ${code}):`,
+      err instanceof Error ? err.message : err,
+    );
   }
 }

@@ -20,7 +20,7 @@ vi.mock("@/lib/admin/auth", () => ({
 }));
 
 const sendConfirmationEmailOnce = vi.fn();
-vi.mock("@/lib/reservation/email.server", () => ({
+vi.mock("@/lib/reservation/email/guest", () => ({
   sendConfirmationEmailOnce: (...a: unknown[]) => sendConfirmationEmailOnce(...a),
 }));
 
