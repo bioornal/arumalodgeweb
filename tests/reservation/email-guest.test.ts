@@ -57,4 +57,13 @@ describe("sendConfirmationEmailOnce", () => {
     expect(markConfirmationEmailSent).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
   });
+
+  it("adjunta el .ics de la reserva", async () => {
+    markConfirmationEmailSent.mockResolvedValue(ROW);
+    await sendConfirmationEmailOnce("ARM-2026-AB12");
+    const [att] = send.mock.calls[0][0].attachments;
+    expect(att.filename).toBe("aruma-ARM-2026-AB12.ics");
+    expect(att.contentType).toContain("text/calendar");
+    expect(Buffer.from(att.content, "base64").toString("utf8")).toContain("BEGIN:VEVENT");
+  });
 });

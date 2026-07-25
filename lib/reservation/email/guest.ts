@@ -1,6 +1,7 @@
 import { markConfirmationEmailSent } from "@/lib/reservation/reservations.server";
 import { buildConfirmationEmail, type EmailLocale } from "./guest-templates";
 import { sendEmail } from "./client";
+import { buildBookingIcs } from "@/lib/reservation/ics-build";
 
 function normLocale(v: unknown): EmailLocale {
   return v === "en" || v === "pt" ? v : "es";
@@ -38,7 +39,26 @@ export async function sendConfirmationEmailOnce(code: string): Promise<void> {
       miReservaUrl,
     });
 
-    await sendEmail({ to: row.email, subject, html, text });
+    const ics = buildBookingIcs({
+      code: row.code,
+      unitName: row.unit_name,
+      checkIn: row.check_in,
+      checkOut: row.check_out,
+    });
+
+    await sendEmail({
+      to: row.email,
+      subject,
+      html,
+      text,
+      attachments: [
+        {
+          filename: `aruma-${row.code}.ics`,
+          content: Buffer.from(ics, "utf8").toString("base64"),
+          contentType: "text/calendar; charset=utf-8; method=PUBLISH",
+        },
+      ],
+    });
   } catch (err) {
     console.error(
       `[email] confirmación falló (code ${code}):`,
