@@ -139,26 +139,38 @@ Los siguientes puntos están implementados como stubs funcionales en la UI pero 
   + `ReservaEstado.tsx`, `app/[locale]/mi-reserva/page.tsx`.
 - **Fuente de verdad:** la tabla `public.reservations` (no se toca Google Calendar).
 
-### Email de confirmación (subsistema D) — ✅ resuelto
+### Emails transaccionales (subsistema D) — ✅ resuelto
 
-Un único email transaccional de "Reserva confirmada", en el idioma en que el huésped
-reservó (es/en/pt), enviado **exactamente una vez** cuando la reserva pasa a `confirmed`:
+Cuatro emails sobre Resend, con el dominio propio `arumalodgeiguazu.com`
+verificado (SPF + DKIM). Las respuestas del huésped van por `Reply-To` al Gmail
+del lodge: no hay buzón propio en el dominio.
 
-- Tarjeta aprobada (sincrónico en `/api/payments` y/o webhook de MercadoPago).
-- Transferencia aprobada por el admin (`/api/admin/reservations/[id]` → confirm).
+| Email | Destinatario | Dispara | Deduplicación |
+|---|---|---|---|
+| Confirmación (con `.ics`) | huésped, en su idioma | `/api/payments`, webhook de MP, confirm del panel | **exactly-once** por columna |
+| Reserva nueva | dueño, español | `/api/reservations/transfer`, `/api/payments`, rama nueva del webhook | por transición de estado |
+| `[URGENTE]` pago sin fechas | dueño, español | webhook, cuando el rango ya está ocupado | **ninguna, a propósito** |
+| Fechas liberadas | huésped, en su idioma | release del panel | por transición de estado |
 
-**Exactly-once:** `confirmation_email_sent_at` se marca con un UPDATE condicional atómico
-(`markConfirmationEmailSent`); solo el llamado que gana el flip envía. **Fail-soft:** un fallo de
-Resend nunca rompe la confirmación de la reserva. El locale se persiste en `reservations.locale`.
+**Exactly-once (solo la confirmación):** `confirmation_email_sent_at` se marca
+con un UPDATE condicional atómico (`markConfirmationEmailSent`); solo el llamado
+que gana el flip envía.
 
-**Archivos:** `lib/reservation/email.server.ts` (envío vía Resend), `lib/reservation/email-template.ts`
-(asunto/HTML/texto en es/en/pt), `lib/reservation/reservations.server.ts` (`markConfirmationEmailSent`),
-llamado desde `app/api/payments/route.ts`, `app/api/webhooks/mercadopago/route.ts` y
-`app/api/admin/reservations/[id]/route.ts`.
+**At-least-once deliberado (solo la alerta crítica):** que llegue dos veces es
+molesto, que no llegue cuesta dinero. Cubre el caso de pago aprobado sobre
+fechas ocupadas, que antes solo hacía `console.error`.
 
-**Config:** `RESEND_API_KEY` y `ARUMA_EMAIL_FROM` (ver `.env.example`).
-**Pendiente de lanzamiento:** verificar el dominio del remitente en Resend; hasta entonces se usa
-`onboarding@resend.dev` (solo entrega a la cuenta dueña de Resend).
+**El aviso de reserva nueva NO va en la rama idempotente del webhook:** esa rama
+se re-ejecuta en cada reintento de Mercado Pago y duplicaría el email.
+
+**Fail-soft:** `lib/reservation/email/client.ts` es el único módulo que habla con
+Resend y **nunca lanza** — por eso ningún call site envuelve un envío en
+`try/catch`. Un email que falla se loguea y se pierde, pero jamás rompe una reserva.
+
+**Archivos:** `lib/reservation/email/client.ts` (transporte),
+`email/guest.ts` + `email/guest-templates.ts` (huésped, i18n es/en/pt),
+`email/admin.ts` (dueño, español plano), `lib/reservation/ics-build.ts` (adjunto).
+`lib/reservation/ics.ts` es otra cosa: el parser de disponibilidad.
 
 ### Disponibilidad (`getAvailability`) — ✅ resuelto
 
