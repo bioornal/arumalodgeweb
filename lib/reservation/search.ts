@@ -1,7 +1,7 @@
 import type { UnitId } from "./reducer";
 
 export const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const VALID_UNITS: UnitId[] = ["yvyra", "mberu", "tatu"];
+const VALID_UNITS: UnitId[] = ["yvyra", "amambay", "irupe"];
 
 export type RateQuery = { checkIn: string; checkOut: string; guests: number };
 export type CheckoutQuery = RateQuery & { unitId: UnitId };

@@ -19,13 +19,13 @@ const UNIT_FEAT: Record<
     view: "Jardín y piscina",
     exterior: "Piscina con jacuzzi hidromasaje",
   },
-  mberu: {
+  amambay: {
     bedroom: "2 dormitorios",
     bath: "1 completo",
     view: "Jardín y pileta",
     exterior: "Balcón con vista a la pileta",
   },
-  tatu: {
+  irupe: {
     bedroom: "1 matrimonial + 3 individuales",
     bath: "1 completo",
     view: "Jardín y pileta",
@@ -39,8 +39,8 @@ const UNIT_FEAT_EN: Record<
   { bedroom: string; bath: string; view: string; exterior: string }
 > = {
   yvyra: { bedroom: "3 bedrooms: 2 double beds + 3 single beds", bath: "3 full", view: "Garden & pool", exterior: "Pool with hydromassage jacuzzi" },
-  mberu: { bedroom: "2 bedrooms", bath: "1 full", view: "Garden & pool", exterior: "Balcony overlooking the pool" },
-  tatu: { bedroom: "1 double + 3 single beds", bath: "1 full", view: "Garden & pool", exterior: "Pool access" },
+  amambay: { bedroom: "2 bedrooms", bath: "1 full", view: "Garden & pool", exterior: "Balcony overlooking the pool" },
+  irupe: { bedroom: "1 double + 3 single beds", bath: "1 full", view: "Garden & pool", exterior: "Pool access" },
 };
 
 const UNIT_FEAT_PT: Record<
@@ -48,26 +48,26 @@ const UNIT_FEAT_PT: Record<
   { bedroom: string; bath: string; view: string; exterior: string }
 > = {
   yvyra: { bedroom: "3 quartos: 2 camas de casal + 3 camas de solteiro", bath: "3 completos", view: "Jardim e piscina", exterior: "Piscina com jacuzzi hidromassagem" },
-  mberu: { bedroom: "2 quartos", bath: "1 completo", view: "Jardim e piscina", exterior: "Sacada com vista para a piscina" },
-  tatu: { bedroom: "1 casal + 3 individuais", bath: "1 completo", view: "Jardim e piscina", exterior: "Acesso à piscina" },
+  amambay: { bedroom: "2 quartos", bath: "1 completo", view: "Jardim e piscina", exterior: "Sacada com vista para a piscina" },
+  irupe: { bedroom: "1 casal + 3 individuais", bath: "1 completo", view: "Jardim e piscina", exterior: "Acesso à piscina" },
 };
 
 // Per-unit extra services appended to the shared services list, per locale.
 const UNIT_EXTRAS: Record<string, Record<UnitSlug, string[]>> = {
   es: {
     yvyra: ["Dúplex con dormitorios en planta alta", "Sala de estar con sofá", "Sala comedor", "Balcón con vista a la calle", "Estacionamiento gratuito en el predio"],
-    mberu: [],
-    tatu: ["DirectTV", "Lavadero con lavarropas", "Acceso a la piscina", "Estacionamiento gratuito en el mismo predio"],
+    amambay: [],
+    irupe: ["DirectTV", "Lavadero con lavarropas", "Acceso a la piscina", "Estacionamiento gratuito en el mismo predio"],
   },
   en: {
     yvyra: ["Duplex with upstairs bedrooms", "Living room with sofa", "Dining room", "Balcony with street view", "Free on-site parking"],
-    mberu: [],
-    tatu: ["DirectTV", "Laundry with washer", "Pool access", "Free on-site parking"],
+    amambay: [],
+    irupe: ["DirectTV", "Laundry with washer", "Pool access", "Free on-site parking"],
   },
   pt: {
     yvyra: ["Duplex com quartos no andar superior", "Sala de estar com sofá", "Sala de jantar", "Sacada com vista para a rua", "Estacionamento gratuito no local"],
-    mberu: [],
-    tatu: ["DirectTV", "Lavanderia com máquina de lavar", "Acesso à piscina", "Estacionamento gratuito no mesmo local"],
+    amambay: [],
+    irupe: ["DirectTV", "Lavanderia com máquina de lavar", "Acesso à piscina", "Estacionamento gratuito no mesmo local"],
   },
 };
 
@@ -100,8 +100,8 @@ const YVYRA_PHOTOS: GalleryPhoto[] = [
   { photo: "Dpto2/19 (1).jpg", alt: "Escalera desde la planta alta" },
 ];
 
-// Departamento Mberú — carpeta Dpto1 del bucket (21 fotos: 1-9, 11-22).
-const MBERU_PHOTOS: GalleryPhoto[] = [
+// Departamento Amambay — carpeta Dpto1 del bucket (21 fotos: 1-9, 11-22).
+const AMAMBAY_PHOTOS: GalleryPhoto[] = [
   { photo: "Dpto1/20.jpg", alt: "Living con sofá y Smart TV", span: "hero" },
   { photo: "Dpto1/9.jpg", alt: "Dormitorio principal con cama matrimonial", span: "wide" },
   { photo: "Dpto1/1.jpg", alt: "Escalera de acceso a la planta alta", span: "tall" },
@@ -125,10 +125,10 @@ const MBERU_PHOTOS: GalleryPhoto[] = [
   { photo: "Dpto1/22.jpg", alt: "Balcón con vista a la pileta", span: "tall" },
 ];
 
-// Cabaña Tatú — carpeta Casa del bucket (11 fotos: 1-5, 7, 8, 13, 15, 18, 22).
+// Cabaña Irupé — carpeta Casa del bucket (11 fotos: 1-5, 7, 8, 13, 15, 18, 22).
 // Dormitorios y baño van arriba y en formato grande (tall/wide) para darles
 // protagonismo; la cuadrícula cierra pareja (4×5 desktop, 2×10 mobile).
-const TATU_PHOTOS: GalleryPhoto[] = [
+const IRUPE_PHOTOS: GalleryPhoto[] = [
   { photo: "Casa/1.jpg", alt: "Comedor con vista al estar y la TV", span: "hero" },
   { photo: "Casa/8.jpg", alt: "Segundo dormitorio con cucheta", span: "tall" },
   { photo: "Casa/13.jpg", alt: "Baño completo con espejo y luz de tocador", span: "tall" },
@@ -144,8 +144,8 @@ const TATU_PHOTOS: GalleryPhoto[] = [
 
 const UNIT_GALLERY: Partial<Record<UnitSlug, GalleryPhoto[]>> = {
   yvyra: YVYRA_PHOTOS,
-  mberu: MBERU_PHOTOS,
-  tatu: TATU_PHOTOS,
+  amambay: AMAMBAY_PHOTOS,
+  irupe: IRUPE_PHOTOS,
 };
 
 const SPAN_CLS: Record<NonNullable<GalleryPhoto["span"]>, string> = {

@@ -45,15 +45,15 @@ describe("getRatesForRange", () => {
     const yvyra = rates.find((r) => r.unit.slug === "yvyra")!;
     expect(yvyra.total).toBe(methodTotal(DEFAULT_RATE_SETTINGS, "card", "yvyra", 3));
     expect(pricePerNight("yvyra", 6)).toBe(200000);
-    expect(pricePerNight("mberu", 6)).toBe(200000);
+    expect(pricePerNight("amambay", 6)).toBe(200000);
   });
 
-  it("tatu: total de lista consistente con method-pricing", async () => {
+  it("irupe: total de lista consistente con method-pricing", async () => {
     mocked.mockResolvedValue({ disabledDates: [], source: "google-calendar" });
     const rates = await getRatesForRange("2026-07-02", "2026-07-05", 4);
-    const tatu = rates.find((r) => r.unit.slug === "tatu")!;
-    expect(tatu.total).toBe(methodTotal(DEFAULT_RATE_SETTINGS, "card", "tatu", 3));
-    expect(pricePerNight("tatu", 4)).toBe(130000);
+    const irupe = rates.find((r) => r.unit.slug === "irupe")!;
+    expect(irupe.total).toBe(methodTotal(DEFAULT_RATE_SETTINGS, "card", "irupe", 3));
+    expect(pricePerNight("irupe", 4)).toBe(130000);
   });
 
   it("no disponible si alguna noche del rango está ocupada", async () => {

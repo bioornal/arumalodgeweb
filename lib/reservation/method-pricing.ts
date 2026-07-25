@@ -29,8 +29,8 @@ export function methodRates(s: RateSettings, method: PaymentMethod): MethodRates
   return {
     nightly: {
       yvyra: grossUp(s.nightly.yvyra, pct),
-      mberu: grossUp(s.nightly.mberu, pct),
-      tatu: grossUp(s.nightly.tatu, pct),
+      amambay: grossUp(s.nightly.amambay, pct),
+      irupe: grossUp(s.nightly.irupe, pct),
     },
     cleaningFee: grossUp(s.cleaningFee, pct),
   };

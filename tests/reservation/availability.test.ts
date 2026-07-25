@@ -47,9 +47,9 @@ describe("getAvailability (cliente)", () => {
       }),
     );
     vi.stubGlobal("fetch", fetchMock);
-    await getAvailability("mberu", RANGE);
+    await getAvailability("amambay", RANGE);
     const calledUrl = fetchMock.mock.calls[0][0];
-    expect(calledUrl).toContain("/api/availability/mberu");
+    expect(calledUrl).toContain("/api/availability/amambay");
     expect(calledUrl).toContain("from=");
     expect(calledUrl).toContain("to=");
   });

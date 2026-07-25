@@ -14,8 +14,8 @@ export async function saveRates(
 ): Promise<SaveRatesState> {
   const raw = {
     nightly_yvyra: String(formData.get("nightly_yvyra") ?? ""),
-    nightly_mberu: String(formData.get("nightly_mberu") ?? ""),
-    nightly_tatu: String(formData.get("nightly_tatu") ?? ""),
+    nightly_amambay: String(formData.get("nightly_amambay") ?? ""),
+    nightly_irupe: String(formData.get("nightly_irupe") ?? ""),
     cleaning_fee: String(formData.get("cleaning_fee") ?? ""),
     base_guests: String(formData.get("base_guests") ?? ""),
     extra_guest_fee: String(formData.get("extra_guest_fee") ?? ""),

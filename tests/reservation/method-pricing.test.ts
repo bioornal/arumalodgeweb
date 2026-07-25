@@ -8,7 +8,7 @@ import {
 import type { RateSettings } from "@/lib/reservation/rate-settings";
 
 const SETTINGS: RateSettings = {
-  nightly: { yvyra: 200000, mberu: 200000, tatu: 130000 },
+  nightly: { yvyra: 200000, amambay: 200000, irupe: 130000 },
   cleaningFee: 30000,
   baseGuests: 4,
   extraGuestFee: 0,
@@ -48,38 +48,38 @@ describe("grossUp", () => {
 describe("methodRates", () => {
   it("card usa cardFeePct en nightly y limpieza", () => {
     const r = methodRates(SETTINGS, "card");
-    expect(r.nightly.tatu).toBe(140900);
+    expect(r.nightly.irupe).toBe(140900);
     expect(r.cleaningFee).toBe(grossUp(30000, 7.7)); // 30000/0.923=32502.7 → 32600
     expect(r.cleaningFee).toBe(32600);
   });
 
   it("transfer usa transferFeePct", () => {
     const r = methodRates(SETTINGS, "transfer");
-    expect(r.nightly.tatu).toBe(136900);
+    expect(r.nightly.irupe).toBe(136900);
     expect(r.cleaningFee).toBe(31600); // 30000/0.95=31578.9 → 31600
   });
 });
 
 describe("methodTotal", () => {
   it("total = nightly grosseada × noches + limpieza grosseada", () => {
-    // card, tatu, 3 noches: 140900*3 + 32600 = 455300
-    expect(methodTotal(SETTINGS, "card", "tatu", 3)).toBe(455300);
+    // card, irupe, 3 noches: 140900*3 + 32600 = 455300
+    expect(methodTotal(SETTINGS, "card", "irupe", 3)).toBe(455300);
     // transfer: 136900*3 + 31600 = 442300
-    expect(methodTotal(SETTINGS, "transfer", "tatu", 3)).toBe(442300);
+    expect(methodTotal(SETTINGS, "transfer", "irupe", 3)).toBe(442300);
   });
 
   it("0 noches → 0", () => {
-    expect(methodTotal(SETTINGS, "card", "tatu", 0)).toBe(0);
+    expect(methodTotal(SETTINGS, "card", "irupe", 0)).toBe(0);
   });
 });
 
 describe("transferSavings", () => {
   it("ahorro = totalCard − totalTransfer, positivo con card > transfer", () => {
-    expect(transferSavings(SETTINGS, "tatu", 3)).toBe(455300 - 442300);
+    expect(transferSavings(SETTINGS, "irupe", 3)).toBe(455300 - 442300);
   });
 
   it("nunca negativo aunque los pct estén invertidos", () => {
     const inverted = { ...SETTINGS, cardFeePct: 2, transferFeePct: 9 };
-    expect(transferSavings(inverted, "tatu", 3)).toBe(0);
+    expect(transferSavings(inverted, "irupe", 3)).toBe(0);
   });
 });

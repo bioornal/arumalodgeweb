@@ -14,8 +14,8 @@ describe("reservationReducer (checkout 3 pasos)", () => {
   });
 
   it("hydrateState arma el estado desde la query del checkout", () => {
-    const s = hydrateState({ unitId: "tatu", checkIn: "2026-07-02", checkOut: "2026-07-05", guests: 4 });
-    expect(s).toMatchObject({ step: 1, unitId: "tatu", guests: 4 });
+    const s = hydrateState({ unitId: "irupe", checkIn: "2026-07-02", checkOut: "2026-07-05", guests: 4 });
+    expect(s).toMatchObject({ step: 1, unitId: "irupe", guests: 4 });
     expect(s.checkIn).toEqual(new Date(2026, 6, 2));
     expect(s.checkOut).toEqual(new Date(2026, 6, 5));
   });

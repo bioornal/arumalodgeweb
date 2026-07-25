@@ -65,8 +65,8 @@ on conflict (id) do nothing;
 create table if not exists public.rate_settings (
   id              smallint primary key default 1 check (id = 1),
   nightly_yvyra   integer not null default 200000,
-  nightly_mberu   integer not null default 200000,
-  nightly_tatu    integer not null default 130000,
+  nightly_amambay integer not null default 200000,
+  nightly_irupe   integer not null default 130000,
   cleaning_fee    integer not null default 30000,
   base_guests     integer not null default 4,
   extra_guest_fee integer not null default 0,

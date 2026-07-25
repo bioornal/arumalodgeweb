@@ -11,8 +11,8 @@ import type { UnitSlug } from "@/lib/units";
 
 const UNIT_COVER_PHOTOS: Record<UnitSlug, string> = {
   yvyra: "Dpto2/4.jpg",
-  mberu: "Dpto1/20.jpg",
-  tatu: "Casa/18.jpg",
+  amambay: "Dpto1/20.jpg",
+  irupe: "Casa/18.jpg",
 };
 
 export function UnitsGrid() {

@@ -40,7 +40,7 @@ const INPUT = {
 
 describe("calendar pending/confirm/delete", () => {
   it("createPendingEvent inserta con título [PENDIENTE] y devuelve eventId", async () => {
-    const res = await createPendingEvent("tatu", INPUT);
+    const res = await createPendingEvent("irupe", INPUT);
     expect(res.eventId).toBe("evt-new");
     const lastCall = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls.at(-1)!;
     const body = JSON.parse((lastCall[1] as RequestInit).body as string);
@@ -49,14 +49,14 @@ describe("calendar pending/confirm/delete", () => {
   });
 
   it("confirmEvent hace PATCH del evento", async () => {
-    await confirmEvent("tatu", "evt-1");
+    await confirmEvent("irupe", "evt-1");
     const lastCall = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls.at(-1)!;
     expect((lastCall[1] as RequestInit).method).toBe("PATCH");
     expect(String(lastCall[0])).toContain("/events/evt-1");
   });
 
   it("deleteEvent hace DELETE del evento", async () => {
-    await deleteEvent("tatu", "evt-1");
+    await deleteEvent("irupe", "evt-1");
     const lastCall = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls.at(-1)!;
     expect((lastCall[1] as RequestInit).method).toBe("DELETE");
     expect(String(lastCall[0])).toContain("/events/evt-1");

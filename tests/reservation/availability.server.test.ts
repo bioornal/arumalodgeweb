@@ -27,7 +27,7 @@ describe("resolveIcsUrl", () => {
   });
 
   it("devuelve undefined si falta la env var", () => {
-    expect(resolveIcsUrl("mberu")).toBeUndefined();
+    expect(resolveIcsUrl("amambay")).toBeUndefined();
   });
 });
 

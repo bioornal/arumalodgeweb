@@ -13,7 +13,7 @@ import {
 } from "@/lib/reservation/email/admin";
 import type { UnitId } from "@/lib/reservation/reducer";
 
-const VALID_UNITS: UnitId[] = ["yvyra", "mberu", "tatu"];
+const VALID_UNITS: UnitId[] = ["yvyra", "amambay", "irupe"];
 
 export async function POST(req: Request) {
   let body: { type?: string; data?: { id?: string } };

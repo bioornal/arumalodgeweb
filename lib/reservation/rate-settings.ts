@@ -22,8 +22,8 @@ export type RateSettings = {
 export const DEFAULT_RATE_SETTINGS: RateSettings = {
   nightly: {
     yvyra: UNITS.find((u) => u.slug === "yvyra")!.price,
-    mberu: UNITS.find((u) => u.slug === "mberu")!.price,
-    tatu: UNITS.find((u) => u.slug === "tatu")!.price,
+    amambay: UNITS.find((u) => u.slug === "amambay")!.price,
+    irupe: UNITS.find((u) => u.slug === "irupe")!.price,
   },
   cleaningFee: CLEANING_FEE,
   baseGuests: BASE_GUESTS,
@@ -36,8 +36,8 @@ export const DEFAULT_RATE_SETTINGS: RateSettings = {
 
 export type RateSettingsRow = {
   nightly_yvyra: number;
-  nightly_mberu: number;
-  nightly_tatu: number;
+  nightly_amambay: number;
+  nightly_irupe: number;
   cleaning_fee: number;
   base_guests: number;
   extra_guest_fee: number;
@@ -52,12 +52,12 @@ function parsePct(v: number | string | null | undefined, fallback: number): numb
   return typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= 30 ? n : fallback;
 }
 
-export function rowToSettings(row: RateSettingsRow): RateSettings {
+export function rowToSettings(row: any): RateSettings {
   return {
     nightly: {
-      yvyra: row.nightly_yvyra,
-      mberu: row.nightly_mberu,
-      tatu: row.nightly_tatu,
+      yvyra: row.nightly_yvyra ?? 200000,
+      amambay: row.nightly_amambay ?? row.nightly_mberu ?? 200000,
+      irupe: row.nightly_irupe ?? row.nightly_tatu ?? 130000,
     },
     cleaningFee: row.cleaning_fee,
     baseGuests: row.base_guests,
@@ -70,8 +70,8 @@ export function rowToSettings(row: RateSettingsRow): RateSettings {
 export function settingsToRow(s: RateSettings): RateSettingsRow {
   return {
     nightly_yvyra: s.nightly.yvyra,
-    nightly_mberu: s.nightly.mberu,
-    nightly_tatu: s.nightly.tatu,
+    nightly_amambay: s.nightly.amambay,
+    nightly_irupe: s.nightly.irupe,
     cleaning_fee: s.cleaningFee,
     base_guests: s.baseGuests,
     extra_guest_fee: s.extraGuestFee,
@@ -105,8 +105,8 @@ function parsePctInput(raw: string): number | null {
 export function parseRateSettingsInput(
   raw: RateSettingsInput,
 ): { ok: true; value: RateSettings } | { ok: false; error: string } {
-  const nightly: Record<UnitSlug, number> = { yvyra: 0, mberu: 0, tatu: 0 };
-  for (const slug of ["yvyra", "mberu", "tatu"] as const) {
+  const nightly: Record<UnitSlug, number> = { yvyra: 0, amambay: 0, irupe: 0 };
+  for (const slug of ["yvyra", "amambay", "irupe"] as const) {
     const n = parseMoney(raw[`nightly_${slug}`]);
     if (n === null || n === 0) return { ok: false, error: "El precio por noche debe ser un entero mayor a 0." };
     nightly[slug] = n;

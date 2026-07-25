@@ -7,8 +7,8 @@ import type { UnitId } from "./reducer";
 
 const ENV_BY_UNIT: Record<UnitId, string> = {
   yvyra: "ARUMA_ICS_YVYRA",
-  mberu: "ARUMA_ICS_MBERU",
-  tatu: "ARUMA_ICS_TATU",
+  amambay: "ARUMA_ICS_MBERU",
+  irupe: "ARUMA_ICS_TATU",
 };
 
 export function resolveIcsUrl(unitId: UnitId): string | undefined {

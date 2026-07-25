@@ -5,8 +5,8 @@ import type { UnitId } from "./reducer";
 
 const CAL_ENV_BY_UNIT: Record<UnitId, string> = {
   yvyra: "ARUMA_CAL_YVYRA",
-  mberu: "ARUMA_CAL_MBERU",
-  tatu: "ARUMA_CAL_TATU",
+  amambay: "ARUMA_CAL_MBERU",
+  irupe: "ARUMA_CAL_TATU",
 };
 
 type ServiceAccount = { client_email: string; private_key: string; token_uri: string };

@@ -12,7 +12,7 @@ describe("sitemap", () => {
 
   it("incluye las 3 unidades por idioma", () => {
     const urls = sitemap().map((e) => e.url);
-    for (const slug of ["yvyra", "mberu", "tatu"]) {
+    for (const slug of ["yvyra", "amambay", "irupe"]) {
       for (const l of ["es", "en", "pt"]) {
         expect(urls.some((u) => u.includes(`/${l}/departamentos/${slug}`))).toBe(true);
       }

@@ -53,7 +53,7 @@ import { POST } from "@/app/api/payments/route";
 
 const CARD = { token: "tok-1", paymentMethodId: "visa", installments: 1 };
 const VALID = {
-  unitId: "tatu",
+  unitId: "irupe",
   checkIn: "2026-07-02",
   checkOut: "2026-07-05",
   guests: 4,
