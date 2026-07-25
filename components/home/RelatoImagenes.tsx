@@ -55,7 +55,7 @@ export function RelatoImagenes() {
   return (
     <section id="galeria" className="relative bg-arena py-16 md:py-[110px] overflow-hidden">
       {/* En el aire de arriba (padding 110px): top-1 + 100 no llega al kicker */}
-      <SelvaFigure kind="coati" className="top-1 left-[5%]" size={100} />
+      <SelvaFigure kind="flor" className="top-1 left-[5%]" size={100} flip />
 
       <div className="relative z-[1] mx-auto max-w-[1320px] px-5 md:px-12">
         {/* Header */}

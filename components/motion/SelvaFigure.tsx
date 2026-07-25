@@ -7,31 +7,18 @@ import { fxAllowed } from "@/lib/fx";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export type FigureKind = "mariposa" | "coati" | "bambu";
+export type FigureKind = "mariposa" | "flor" | "orquidea" | "colibri" | "hoja" | "coati" | "bambu";
 
 const WING_FORE = "M47 52 C 30 24, 10 22, 8 38 C 7 50, 26 56, 47 55 Z";
 const WING_HIND = "M47 57 C 32 62, 20 78, 30 84 C 40 89, 48 72, 47 58 Z";
 const ANTENAS = "M50 42 C 46 32, 41 27, 37 24 M50 42 C 54 32, 59 27, 63 24";
 
-// Coatí (Nasua nasua) de perfil, mirando a la derecha: hocico largo caído y
-// cola erguida y anillada son los dos rasgos que lo hacen reconocible en
-// silueta, así que van marcados de más.
-const COATI_CUERPO =
-  "M30 62 C 30 52, 42 47, 54 47 C 68 47, 76 53, 76 62 C 76 71, 66 76, 53 76 C 40 76, 30 71, 30 62 Z";
-const COATI_CABEZA =
-  "M67 54 C 66 45, 72 38, 80 38 C 84 38, 88 40, 90 44 C 93 47, 94 52, 92 55 C 96 57, 99 60, 98 62 C 96 64, 90 62, 86 60 C 80 61, 71 60, 67 54 Z";
-const COATI_COLA =
-  "M32 60 C 22 55, 16 42, 17 26 C 18 15, 22 7, 26 4 C 30 7, 27 16, 26 28 C 25 41, 31 50, 39 53 Z";
-const COATI_PATAS =
-  "M37 73 C 35 79, 34 85, 34 90 L 40 90 C 40 84, 41 78, 43 74 Z M48 75 C 47 80, 46 85, 46 90 L 52 90 C 52 85, 52 80, 53 75 Z M62 75 C 61 80, 60 85, 60 90 L 66 90 C 66 85, 66 80, 67 74 Z M70 72 C 70 78, 70 84, 70 90 L 76 90 C 76 84, 75 78, 75 71 Z";
-const COATI_ANILLOS = "M20 41 L 28 43 M19 31 L 27 33 M20 22 L 28 24 M22 13 L 29 15";
-
-// Bambú (tacuara): dos cañas segmentadas por nudos + hojas lanceoladas. Es
-// una figura vertical, pensada para vivir en los márgenes de sección.
-const BAMBU_CANAS =
-  "M40 3 H53 V23 H40 Z M40 27 H53 V47 H40 Z M40 51 H53 V71 H40 Z M40 75 H53 V100 H40 Z M60 16 H69 V35 H60 Z M60 39 H69 V58 H60 Z M60 62 H69 V81 H60 Z M60 85 H69 V100 H60 Z";
-const BAMBU_HOJAS =
-  "M40 26 C 30 21, 18 22, 11 29 C 20 34, 33 32, 40 27 Z M40 51 C 31 49, 21 53, 16 61 C 26 62, 36 57, 41 52 Z M69 38 C 78 32, 90 33, 95 40 C 86 45, 74 43, 69 39 Z M53 13 C 61 6, 73 5, 79 10 C 71 16, 59 17, 53 14 Z";
+// Flor tradicional simple: 5 pétalos suaves y botón central
+const FLOR_PETALO_1 = "M50 44 C 40 28, 42 12, 50 12 C 58 12, 60 28, 50 44 Z";
+const FLOR_PETALO_2 = "M53 48 C 70 34, 85 40, 86 48 C 87 56, 71 63, 53 48 Z";
+const FLOR_PETALO_3 = "M52 52 C 67 67, 72 83, 64 87 C 56 91, 46 76, 52 52 Z";
+const FLOR_PETALO_4 = "M48 52 C 54 76, 44 91, 36 87 C 28 83, 33 67, 48 52 Z";
+const FLOR_PETALO_5 = "M47 48 C 29 63, 13 56, 14 48 C 15 40, 30 34, 47 48 Z";
 
 function Figure({ kind }: { kind: FigureKind }) {
   if (kind === "mariposa") {
@@ -48,21 +35,15 @@ function Figure({ kind }: { kind: FigureKind }) {
       </>
     );
   }
-  if (kind === "coati") {
-    return (
-      <>
-        <path d={COATI_COLA} />
-        <path d={COATI_PATAS} />
-        <path d={COATI_CUERPO} />
-        <path d={COATI_CABEZA} />
-        <path d={COATI_ANILLOS} fill="none" stroke="currentColor" strokeWidth="1.4" />
-      </>
-    );
-  }
+  // Flor tradicional simple
   return (
     <>
-      <path d={BAMBU_CANAS} />
-      <path d={BAMBU_HOJAS} />
+      <path d={FLOR_PETALO_1} />
+      <path d={FLOR_PETALO_2} />
+      <path d={FLOR_PETALO_3} />
+      <path d={FLOR_PETALO_4} />
+      <path d={FLOR_PETALO_5} />
+      <circle cx="50" cy="50" r="5" />
     </>
   );
 }

@@ -89,15 +89,15 @@
     "fromPrice": "Desde $—",
     "perNight": "/ noche",
     "yvyra": {
-      "name": "Suite Yvyrá",
+      "name": "Departamento Yvyrá",
       "sub": "hasta 8 huéspedes · dúplex de 3 habitaciones · 3 baños · piscina con jacuzzi · wifi"
     },
     "mberu": {
-      "name": "Departamento Mberú",
+      "name": "Departamento Amambay",
       "sub": "hasta 6 huéspedes · 2 dormitorios · 2 baños (uno en suite) · en planta alta · balcón con vista a la pileta · cocina equipada · wifi"
     },
     "tatu": {
-      "name": "Cabaña Tatú",
+      "name": "Cabaña Irupé",
       "sub": "hasta 5 plazas · 2 habitaciones · cocina completa · lavarropas · acceso a piscina · wifi · DirectTV"
     }
   },

@@ -9,26 +9,37 @@ export function bucketSrc(path: string) {
   return `${SUPABASE_FOTOS}/${encodeURI(path)}`;
 }
 const REAL_PHOTOS: Record<string, string> = {
-  // Suite Yvyrá — la galería del detalle usa la prop `photo` (ver UnitDetail);
-  // este seed solo cubre las cards (home, tarifas, otros alojamientos).
-  "suite-yvyra": "Dpto2/4.jpg", // living con sofá esquinero
-  // Departamento Mberú — la galería del detalle usa la prop `photo` (ver UnitDetail);
-  // este seed solo cubre las cards (home, tarifas, otros alojamientos).
-  "departamento-mberu": "Dpto1/20.jpg", // living con sofá y Smart TV (portada)
-  // Cabaña Tatú — la galería del detalle usa la prop `photo` (ver UnitDetail);
-  // estos seeds cubren las cards y el layout de fallback.
-  "cabana-tatu": "Casa/18.jpg", // lateral con jardín
-  "cabana-tatu-interior": "Casa/1.jpg", // comedor
-  "cabana-tatu-dormitorio": "Casa/15.jpg", // dormitorio principal con cama matrimonial
-  "cabana-tatu-bano": "Casa/13.jpg", // baño
-  "cabana-tatu-terraza": "Casa/18.jpg", // lateral con jardín
-  "cabana-tatu-piscina": "Casa/22.jpg", // pileta con la cabaña de fondo
-  "cabana-tatu-amenities": "Casa/5.jpg", // estar con sillones
-  "cabana-tatu-living": "Casa/4.jpg", // living con TV
-  "cabana-tatu-cocina": "Casa/7.jpg", // cocina equipada
-  "cabana-tatu-segundo-dormitorio": "Casa/8.jpg", // dormitorio con cucheta
-  "cabana-tatu-comedor": "Casa/2.jpg", // comedor con ventana a la pileta
-  "cabana-tatu-estar": "Casa/3.jpg", // comedor y vajillero
+  // Departamento Yvyrá (anteriormente Suite Yvyrá)
+  "departamento-yvyra": "Dpto2/4.jpg", // living con sofá esquinero
+  "suite-yvyra": "Dpto2/4.jpg",
+  // Departamento Amambay (anteriormente Departamento Mberú)
+  "departamento-amambay": "Dpto1/20.jpg", // living con sofá y Smart TV (portada)
+  "departamento-mberu": "Dpto1/20.jpg",
+  // Cabaña Irupé (anteriormente Cabaña Tatú)
+  "cabana-irupe": "Casa/18.jpg", // lateral con jardín
+  "cabana-irupe-interior": "Casa/1.jpg",
+  "cabana-irupe-dormitorio": "Casa/15.jpg",
+  "cabana-irupe-bano": "Casa/13.jpg",
+  "cabana-irupe-terraza": "Casa/18.jpg",
+  "cabana-irupe-piscina": "Casa/22.jpg",
+  "cabana-irupe-amenities": "Casa/5.jpg",
+  "cabana-irupe-living": "Casa/4.jpg",
+  "cabana-irupe-cocina": "Casa/7.jpg",
+  "cabana-irupe-segundo-dormitorio": "Casa/8.jpg",
+  "cabana-irupe-comedor": "Casa/2.jpg",
+  "cabana-irupe-estar": "Casa/3.jpg",
+  "cabana-tatu": "Casa/18.jpg",
+  "cabana-tatu-interior": "Casa/1.jpg",
+  "cabana-tatu-dormitorio": "Casa/15.jpg",
+  "cabana-tatu-bano": "Casa/13.jpg",
+  "cabana-tatu-terraza": "Casa/18.jpg",
+  "cabana-tatu-piscina": "Casa/22.jpg",
+  "cabana-tatu-amenities": "Casa/5.jpg",
+  "cabana-tatu-living": "Casa/4.jpg",
+  "cabana-tatu-cocina": "Casa/7.jpg",
+  "cabana-tatu-segundo-dormitorio": "Casa/8.jpg",
+  "cabana-tatu-comedor": "Casa/2.jpg",
+  "cabana-tatu-estar": "Casa/3.jpg",
   // Galería del home
   "piscina": "Casa/22.jpg",
 };
@@ -65,8 +76,12 @@ const PHOTO_TWEAKS: Record<string, { filter?: string; position?: string }> = {
 
 const PHOTO_MAP: Record<string, { id: string; w?: number; h?: number; q?: string }> = {
   "solta-la-foto-de-portada": { id: "photo-1505881502353-a1986add3762", w: 1920, h: 1280 }, // selva amanecer
-  "suite-yvyra": { id: "photo-1611892440504-42a792e24d32", w: 1200, h: 900 }, // suite madera
-  "departamento-mberu": { id: "photo-1631049307264-da0ec9d70304", w: 1200, h: 900 }, // depto moderno (fallback)
+  "departamento-yvyra": { id: "photo-1611892440504-42a792e24d32", w: 1200, h: 900 },
+  "suite-yvyra": { id: "photo-1611892440504-42a792e24d32", w: 1200, h: 900 },
+  "departamento-amambay": { id: "photo-1631049307264-da0ec9d70304", w: 1200, h: 900 },
+  "departamento-mberu": { id: "photo-1631049307264-da0ec9d70304", w: 1200, h: 900 },
+  "cabana-irupe": { id: "photo-1517825738774-7de9363ef735", w: 1200, h: 900 },
+  "cabana-tatu": { id: "photo-1517825738774-7de9363ef735", w: 1200, h: 900 },
   "las-cataratas": { id: "photo-1433086966358-54859d0ed716", w: 1200, h: 1400 }, // cascada selva
   "arquitectura": { id: "photo-1517825738774-7de9363ef735", w: 1400, h: 1200 },
   "detalle": { id: "photo-1484154218962-a197022b5858", w: 1000, h: 1000 },

@@ -9,13 +9,19 @@ import { Link } from "@/lib/i18n/navigation";
 import { UNITS } from "@/lib/units";
 import type { UnitSlug } from "@/lib/units";
 
+const UNIT_COVER_PHOTOS: Record<UnitSlug, string> = {
+  yvyra: "Dpto2/4.jpg",
+  mberu: "Dpto1/20.jpg",
+  tatu: "Casa/18.jpg",
+};
+
 export function UnitsGrid() {
   const t = useTranslations("units");
 
   return (
     <section id="departamentos" className="relative bg-arena-clara py-16 md:py-[130px]">
       {/* En el aire de abajo (padding 130px): bottom-1 + 118 no toca las tarjetas */}
-      <SelvaFigure kind="bambu" className="bottom-1 left-[3%]" size={118} />
+      <SelvaFigure kind="flor" className="bottom-1 left-[3%]" size={118} />
       <div className="relative z-[1] mx-auto max-w-[1320px] px-5 md:px-12">
         {/* Section header */}
         <div className="mb-[44px] md:mb-[60px] flex flex-wrap items-end justify-between gap-6">
@@ -58,6 +64,7 @@ export function UnitsGrid() {
                     <Parallax speed={-16}>
                       <ImageSlot
                         label={t(`${slug}.name` as `${UnitSlug}.name`)}
+                        photo={UNIT_COVER_PHOTOS[slug]}
                         className="h-[316px] sm:h-[396px] lg:h-[436px] w-full transition-transform duration-[900ms] ease-[cubic-bezier(.16,.84,.44,1)] group-hover:scale-105"
                       />
                     </Parallax>
