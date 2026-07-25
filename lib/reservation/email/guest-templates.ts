@@ -19,6 +19,18 @@ export type BuiltEmail = { subject: string; html: string; text: string };
 
 const LOCALE_TAG: Record<EmailLocale, string> = { es: "es-AR", en: "en-US", pt: "pt-BR" };
 
+/**
+ * Paleta compartida por las plantillas de email. Cada valor hexadecimal vive
+ * en este único lugar; el resto del archivo lo referencia por nombre para
+ * que un cambio de paleta no requiera tocar más de una línea.
+ */
+const COLOR_BG = "#F8F5F0"; // fondo de página, texto del botón CTA
+const COLOR_HEADING = "#23362B"; // título, saludo, valores de la tabla
+const COLOR_INTRO = "#5b5347"; // texto de introducción
+const COLOR_MUTED = "#6b665d"; // etiquetas de la tabla, texto de cierre
+const COLOR_BORDER = "#ece5d8"; // bordes de la tabla y del footer
+const COLOR_ACCENT = "#A04B2A"; // fondo del botón CTA
+
 type Copy = {
   subject: (code: string) => string;
   greeting: (name: string) => string;
@@ -66,15 +78,25 @@ function fmtDate(iso: string, locale: EmailLocale): string {
   }).format(new Date(y, m - 1, d));
 }
 
-/** Renderiza filas [label, value] como <tr> de la tabla de detalle, compartido por ambos emails. */
-function renderRows(rows: [string, string][]): string {
-  return rows
+/** Renderiza la tabla de detalle completa (filas [label, value]), compartida por ambos emails. */
+function renderTable(rows: [string, string][]): string {
+  const rowsHtml = rows
     .map(
       ([k, v]) =>
-        `<tr><td style="padding:8px 0;color:#6b665d;font-size:14px">${k}</td>` +
-        `<td style="padding:8px 0;text-align:right;color:#23362B;font-size:14px;font-weight:600">${v}</td></tr>`,
+        `<tr><td style="padding:8px 0;color:${COLOR_MUTED};font-size:14px">${k}</td>` +
+        `<td style="padding:8px 0;text-align:right;color:${COLOR_HEADING};font-size:14px;font-weight:600">${v}</td></tr>`,
     )
     .join("");
+  return `<table style="width:100%;border-collapse:collapse;background:#fff;border:1px solid ${COLOR_BORDER};border-radius:8px;padding:8px 18px">
+    ${rowsHtml}
+  </table>`;
+}
+
+/** Botón CTA compartido por ambos emails; cambia solo la URL de destino y la etiqueta. */
+function renderCta(url: string, label: string): string {
+  return `<div style="text-align:center;margin:26px 0">
+    <a href="${url}" style="display:inline-block;background:${COLOR_ACCENT};color:${COLOR_BG};text-decoration:none;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:14px 28px;border-radius:4px">${label}</a>
+  </div>`;
 }
 
 /**
@@ -82,13 +104,13 @@ function renderRows(rows: [string, string][]): string {
  * `body` es el contenido variable entre el intro y el footer (tabla, CTA, outro, en el orden que decida cada builder).
  */
 function renderEnvelope(greeting: string, intro: string, body: string, footer: string): string {
-  return `<!doctype html><html><body style="margin:0;background:#F8F5F0;font-family:Arial,Helvetica,sans-serif">
+  return `<!doctype html><html><body style="margin:0;background:${COLOR_BG};font-family:Arial,Helvetica,sans-serif">
 <div style="max-width:520px;margin:0 auto;padding:32px 24px">
-  <h1 style="font-size:22px;color:#23362B;margin:0 0 4px">Aruma Lodge</h1>
-  <p style="font-size:15px;color:#23362B;margin:18px 0 4px">${greeting}</p>
-  <p style="font-size:15px;color:#5b5347;line-height:1.6;margin:0 0 22px">${intro}</p>
+  <h1 style="font-size:22px;color:${COLOR_HEADING};margin:0 0 4px">Aruma Lodge</h1>
+  <p style="font-size:15px;color:${COLOR_HEADING};margin:18px 0 4px">${greeting}</p>
+  <p style="font-size:15px;color:${COLOR_INTRO};line-height:1.6;margin:0 0 22px">${intro}</p>
   ${body}
-  <p style="font-size:12px;color:#9a9388;border-top:1px solid #ece5d8;padding-top:16px;margin:0">${footer}</p>
+  <p style="font-size:12px;color:#9a9388;border-top:1px solid ${COLOR_BORDER};padding-top:16px;margin:0">${footer}</p>
 </div>
 </body></html>`;
 }
@@ -114,15 +136,9 @@ export function buildConfirmationEmail(input: ConfirmationEmailInput): BuiltEmai
     [t.labels.total, tot],
   ];
 
-  const rowsHtml = renderRows(rows);
-
-  const body = `<table style="width:100%;border-collapse:collapse;background:#fff;border:1px solid #ece5d8;border-radius:8px;padding:8px 18px">
-    ${rowsHtml}
-  </table>
-  <div style="text-align:center;margin:26px 0">
-    <a href="${input.miReservaUrl}" style="display:inline-block;background:#A04B2A;color:#F8F5F0;text-decoration:none;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:14px 28px;border-radius:4px">${t.cta}</a>
-  </div>
-  <p style="font-size:13px;color:#6b665d;line-height:1.6;margin:0 0 18px">${t.outro}</p>`;
+  const body = `${renderTable(rows)}
+  ${renderCta(input.miReservaUrl, t.cta)}
+  <p style="font-size:13px;color:${COLOR_MUTED};line-height:1.6;margin:0 0 18px">${t.outro}</p>`;
 
   const html = renderEnvelope(t.greeting(name), t.intro, body, t.footer);
 
@@ -205,15 +221,9 @@ export function buildReleaseEmail(input: ReleaseEmailInput): BuiltEmail {
     [t.labels.checkOut, fmtDate(input.checkOut, locale)],
   ];
 
-  const rowsHtml = renderRows(rows);
-
-  const body = `<table style="width:100%;border-collapse:collapse;background:#fff;border:1px solid #ece5d8;border-radius:8px;padding:8px 18px">
-    ${rowsHtml}
-  </table>
-  <p style="font-size:13px;color:#6b665d;line-height:1.6;margin:22px 0 18px">${t.outro}</p>
-  <div style="text-align:center;margin:26px 0">
-    <a href="${input.whatsappUrl}" style="display:inline-block;background:#A04B2A;color:#F8F5F0;text-decoration:none;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:14px 28px;border-radius:4px">${t.cta}</a>
-  </div>`;
+  const body = `${renderTable(rows)}
+  <p style="font-size:13px;color:${COLOR_MUTED};line-height:1.6;margin:22px 0 18px">${t.outro}</p>
+  ${renderCta(input.whatsappUrl, t.cta)}`;
 
   const html = renderEnvelope(t.greeting(esc(input.firstName)), t.intro, body, t.footer);
 
