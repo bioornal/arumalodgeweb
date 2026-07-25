@@ -1,7 +1,9 @@
 import { markConfirmationEmailSent } from "@/lib/reservation/reservations.server";
-import { buildConfirmationEmail, type EmailLocale } from "./guest-templates";
+import type { ReservationRow } from "@/lib/reservation/reservations.server";
+import { buildConfirmationEmail, buildReleaseEmail, type EmailLocale } from "./guest-templates";
 import { sendEmail } from "./client";
 import { buildBookingIcs } from "@/lib/reservation/ics-build";
+import { waLink } from "@/lib/contact";
 
 function normLocale(v: unknown): EmailLocale {
   return v === "en" || v === "pt" ? v : "es";
@@ -65,4 +67,25 @@ export async function sendConfirmationEmailOnce(code: string): Promise<void> {
       err instanceof Error ? err.message : err,
     );
   }
+}
+
+/**
+ * Avisa al huésped que liberamos sus fechas.
+ *
+ * Recibe la fila que el call site ya tiene: sin consulta extra. No lleva
+ * deduplicación propia porque la transición de estado a "released" ocurre
+ * una sola vez.
+ */
+export async function sendReleaseEmail(row: ReservationRow): Promise<void> {
+  const locale = normLocale(row.locale);
+  const { subject, html, text } = buildReleaseEmail({
+    code: row.code,
+    unitName: row.unit_name,
+    firstName: row.first_name,
+    checkIn: row.check_in,
+    checkOut: row.check_out,
+    locale,
+    whatsappUrl: waLink(`Hola, escribo por la reserva ${row.code}`),
+  });
+  await sendEmail({ to: row.email, subject, html, text });
 }

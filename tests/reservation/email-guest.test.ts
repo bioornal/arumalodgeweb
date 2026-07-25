@@ -11,7 +11,7 @@ vi.mock("@/lib/reservation/reservations.server", () => ({
   markConfirmationEmailSent: (...a: unknown[]) => markConfirmationEmailSent(...a),
 }));
 
-import { sendConfirmationEmailOnce } from "@/lib/reservation/email/guest";
+import { sendConfirmationEmailOnce, sendReleaseEmail } from "@/lib/reservation/email/guest";
 
 const ROW = {
   code: "ARM-2026-AB12", unit_name: "Casa Tatú", first_name: "Juan",
@@ -65,5 +65,23 @@ describe("sendConfirmationEmailOnce", () => {
     expect(att.filename).toBe("aruma-ARM-2026-AB12.ics");
     expect(att.contentType).toContain("text/calendar");
     expect(Buffer.from(att.content, "base64").toString("utf8")).toContain("BEGIN:VEVENT");
+  });
+});
+
+describe("sendReleaseEmail", () => {
+  const ROW_FULL = { ...ROW, id: "r1", unit_id: "tatu", last_name: "Pérez", phone: "+549..." };
+
+  it("envía al huésped en su idioma", async () => {
+    // @ts-expect-error fila parcial: sendReleaseEmail solo lee estos campos
+    await sendReleaseEmail(ROW_FULL);
+    expect(send).toHaveBeenCalledOnce();
+    expect(send.mock.calls[0][0].to).toBe("juan@test.com");
+    expect(send.mock.calls[0][0].subject).toContain("ARM-2026-AB12");
+  });
+
+  it("no deduplica por columna: la transición a released ya es única", async () => {
+    // @ts-expect-error fila parcial
+    await sendReleaseEmail(ROW_FULL);
+    expect(markConfirmationEmailSent).not.toHaveBeenCalled();
   });
 });

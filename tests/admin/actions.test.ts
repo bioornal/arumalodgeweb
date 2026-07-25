@@ -20,8 +20,10 @@ vi.mock("@/lib/admin/auth", () => ({
 }));
 
 const sendConfirmationEmailOnce = vi.fn();
+const sendReleaseEmail = vi.fn();
 vi.mock("@/lib/reservation/email/guest", () => ({
   sendConfirmationEmailOnce: (...a: unknown[]) => sendConfirmationEmailOnce(...a),
+  sendReleaseEmail: (...a: unknown[]) => sendReleaseEmail(...a),
 }));
 
 import { POST } from "@/app/api/admin/reservations/[id]/route";
@@ -41,6 +43,8 @@ beforeEach(() => {
   getReservationById.mockResolvedValue({
     id: "abc", unit_id: "tatu", calendar_event_id: "evt-1",
     payment_method: "transfer", status: "pending", code: "ARM-2026-AB12",
+    unit_name: "Casa Tatú", first_name: "Juan", email: "juan@test.com",
+    check_in: "2026-07-02", check_out: "2026-07-05", locale: "es",
   });
 });
 
@@ -53,11 +57,18 @@ describe("POST /api/admin/reservations/[id]", () => {
     expect(sendConfirmationEmailOnce).toHaveBeenCalledWith("ARM-2026-AB12");
   });
 
-  it("release → deleteEvent + status released", async () => {
+  it("release → deleteEvent + status released + aviso al huésped", async () => {
     const res = await POST(post("release"), ctx);
     expect(res.status).toBe(200);
     expect(deleteEvent).toHaveBeenCalledWith("tatu", "evt-1");
     expect(setReservationStatus).toHaveBeenCalledWith("abc", "released");
+    expect(sendReleaseEmail).toHaveBeenCalledOnce();
+    expect(sendReleaseEmail.mock.calls[0][0].code).toBe("ARM-2026-AB12");
+  });
+
+  it("confirm no dispara el aviso de liberación", async () => {
+    await POST(post("confirm"), ctx);
+    expect(sendReleaseEmail).not.toHaveBeenCalled();
   });
 
   it("401 si no hay admin", async () => {
