@@ -5,7 +5,7 @@ vi.mock("@/lib/reservation/email/client", () => ({
   sendEmail: (...a: unknown[]) => sendEmail(...a),
 }));
 
-import { notifyAdminNewReservation } from "@/lib/reservation/email/admin";
+import { notifyAdminNewReservation, alertAdminPaymentWithoutSlot } from "@/lib/reservation/email/admin";
 
 const BASE = {
   code: "ARM-2026-AB12", unitName: "Casa Tatú",
@@ -50,5 +50,36 @@ describe("notifyAdminNewReservation", () => {
       notifyAdminNewReservation({ ...BASE, paymentMethod: "card" }),
     ).resolves.toBeUndefined();
     expect(sendEmail).not.toHaveBeenCalled();
+  });
+});
+
+describe("alertAdminPaymentWithoutSlot", () => {
+  const ALERT = {
+    code: "ARM-2026-AB12", paymentId: "1234567890", unitName: "Casa Tatú",
+    checkIn: "2026-07-02", checkOut: "2026-07-05",
+    firstName: "Juan", lastName: "Pérez", email: "juan@test.com",
+    phone: "+5493757111222", total: 480000,
+  };
+
+  it("marca el asunto como urgente y nombra el pago", async () => {
+    await alertAdminPaymentWithoutSlot(ALERT);
+    const arg = sendEmail.mock.calls[0][0];
+    expect(arg.subject).toContain("[URGENTE]");
+    expect(arg.subject).toContain("ARM-2026-AB12");
+  });
+
+  it("trae todo lo necesario para actuar sin abrir otra herramienta", async () => {
+    await alertAdminPaymentWithoutSlot(ALERT);
+    const { html } = sendEmail.mock.calls[0][0];
+    for (const needle of ["1234567890", "juan@test.com", "+5493757111222", "Casa Tatú"]) {
+      expect(html).toContain(needle);
+    }
+  });
+
+  it("nombra las dos salidas posibles", async () => {
+    await alertAdminPaymentWithoutSlot(ALERT);
+    const { html } = sendEmail.mock.calls[0][0];
+    expect(html.toLowerCase()).toContain("reembols");
+    expect(html.toLowerCase()).toContain("reubic");
   });
 });

@@ -7,7 +7,10 @@ import {
 } from "@/lib/reservation/calendar.server";
 import { upsertConfirmedByCode, type Locale } from "@/lib/reservation/reservations.server";
 import { sendConfirmationEmailOnce } from "@/lib/reservation/email/guest";
-import { notifyAdminNewReservation } from "@/lib/reservation/email/admin";
+import {
+  notifyAdminNewReservation,
+  alertAdminPaymentWithoutSlot,
+} from "@/lib/reservation/email/admin";
 import type { UnitId } from "@/lib/reservation/reducer";
 
 const VALID_UNITS: UnitId[] = ["yvyra", "mberu", "tatu"];
@@ -87,6 +90,18 @@ export async function POST(req: Request) {
     });
     if (!available) {
       console.error(`[webhook] pago ${payment.id} aprobado pero fechas ocupadas (code ${code})`);
+      await alertAdminPaymentWithoutSlot({
+        code,
+        paymentId: String(payment.id),
+        unitName: String(m.unit_name),
+        checkIn: String(m.check_in),
+        checkOut: String(m.check_out),
+        firstName: String(m.first_name),
+        lastName: String(m.last_name),
+        email: String(m.email),
+        phone: String(m.phone ?? ""),
+        total: Number(m.total),
+      });
       return NextResponse.json({ ok: true }); // requiere intervención manual / reembolso
     }
 

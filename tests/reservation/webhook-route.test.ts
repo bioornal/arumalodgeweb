@@ -29,9 +29,10 @@ vi.mock("@/lib/reservation/email/guest", () => ({
 }));
 
 const notifyAdminNewReservation = vi.fn();
+const alertAdminPaymentWithoutSlot = vi.fn();
 vi.mock("@/lib/reservation/email/admin", () => ({
   notifyAdminNewReservation: (...a: unknown[]) => notifyAdminNewReservation(...a),
-  alertAdminPaymentWithoutSlot: vi.fn(),
+  alertAdminPaymentWithoutSlot: (...a: unknown[]) => alertAdminPaymentWithoutSlot(...a),
 }));
 
 import { POST } from "@/app/api/webhooks/mercadopago/route";
@@ -74,6 +75,7 @@ beforeEach(() => {
   upsertConfirmedByCode.mockResolvedValue(undefined);
   sendConfirmationEmailOnce.mockReset();
   notifyAdminNewReservation.mockReset();
+  alertAdminPaymentWithoutSlot.mockReset();
   process.env.MERCADOPAGO_WEBHOOK_SECRET = SECRET;
 });
 afterEach(() => { delete process.env.MERCADOPAGO_WEBHOOK_SECRET; });
@@ -160,5 +162,20 @@ describe("POST /api/webhooks/mercadopago", () => {
     // La confirmación al huésped sí sale: deduplica por columna. Este aviso no.
     expect(sendConfirmationEmailOnce).toHaveBeenCalledWith("ARM-2026-AB12");
     expect(notifyAdminNewReservation).not.toHaveBeenCalled();
+  });
+
+  it("pago aprobado con fechas ocupadas → alerta crítica, sin crear evento", async () => {
+    getPayment.mockResolvedValue(APPROVED_PAYMENT);
+    findBookingEventByCode.mockResolvedValue(null);
+    isRangeAvailable.mockResolvedValue(false);
+    const res = await POST(req("pay-1", "req-1", true));
+    expect(res.status).toBe(200);
+    expect(createBookingEvent).not.toHaveBeenCalled();
+    expect(alertAdminPaymentWithoutSlot).toHaveBeenCalledOnce();
+    expect(alertAdminPaymentWithoutSlot.mock.calls[0][0]).toMatchObject({
+      code: "ARM-2026-AB12",
+      paymentId: "pay-1",
+      email: "juan@test.com",
+    });
   });
 });
