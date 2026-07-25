@@ -66,6 +66,33 @@ function fmtDate(iso: string, locale: EmailLocale): string {
   }).format(new Date(y, m - 1, d));
 }
 
+/** Renderiza filas [label, value] como <tr> de la tabla de detalle, compartido por ambos emails. */
+function renderRows(rows: [string, string][]): string {
+  return rows
+    .map(
+      ([k, v]) =>
+        `<tr><td style="padding:8px 0;color:#6b665d;font-size:14px">${k}</td>` +
+        `<td style="padding:8px 0;text-align:right;color:#23362B;font-size:14px;font-weight:600">${v}</td></tr>`,
+    )
+    .join("");
+}
+
+/**
+ * Envoltorio HTML compartido: doctype/body, paleta, título "Aruma Lodge" y footer.
+ * `body` es el contenido variable entre el intro y el footer (tabla, CTA, outro, en el orden que decida cada builder).
+ */
+function renderEnvelope(greeting: string, intro: string, body: string, footer: string): string {
+  return `<!doctype html><html><body style="margin:0;background:#F8F5F0;font-family:Arial,Helvetica,sans-serif">
+<div style="max-width:520px;margin:0 auto;padding:32px 24px">
+  <h1 style="font-size:22px;color:#23362B;margin:0 0 4px">Aruma Lodge</h1>
+  <p style="font-size:15px;color:#23362B;margin:18px 0 4px">${greeting}</p>
+  <p style="font-size:15px;color:#5b5347;line-height:1.6;margin:0 0 22px">${intro}</p>
+  ${body}
+  <p style="font-size:12px;color:#9a9388;border-top:1px solid #ece5d8;padding-top:16px;margin:0">${footer}</p>
+</div>
+</body></html>`;
+}
+
 export function buildConfirmationEmail(input: ConfirmationEmailInput): BuiltEmail {
   const locale: EmailLocale = (["es", "en", "pt"] as const).includes(input.locale)
     ? input.locale
@@ -87,29 +114,17 @@ export function buildConfirmationEmail(input: ConfirmationEmailInput): BuiltEmai
     [t.labels.total, tot],
   ];
 
-  const rowsHtml = rows
-    .map(
-      ([k, v]) =>
-        `<tr><td style="padding:8px 0;color:#6b665d;font-size:14px">${k}</td>` +
-        `<td style="padding:8px 0;text-align:right;color:#23362B;font-size:14px;font-weight:600">${v}</td></tr>`,
-    )
-    .join("");
+  const rowsHtml = renderRows(rows);
 
-  const html = `<!doctype html><html><body style="margin:0;background:#F8F5F0;font-family:Arial,Helvetica,sans-serif">
-<div style="max-width:520px;margin:0 auto;padding:32px 24px">
-  <h1 style="font-size:22px;color:#23362B;margin:0 0 4px">Aruma Lodge</h1>
-  <p style="font-size:15px;color:#23362B;margin:18px 0 4px">${t.greeting(name)}</p>
-  <p style="font-size:15px;color:#5b5347;line-height:1.6;margin:0 0 22px">${t.intro}</p>
-  <table style="width:100%;border-collapse:collapse;background:#fff;border:1px solid #ece5d8;border-radius:8px;padding:8px 18px">
+  const body = `<table style="width:100%;border-collapse:collapse;background:#fff;border:1px solid #ece5d8;border-radius:8px;padding:8px 18px">
     ${rowsHtml}
   </table>
   <div style="text-align:center;margin:26px 0">
     <a href="${input.miReservaUrl}" style="display:inline-block;background:#A04B2A;color:#F8F5F0;text-decoration:none;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:14px 28px;border-radius:4px">${t.cta}</a>
   </div>
-  <p style="font-size:13px;color:#6b665d;line-height:1.6;margin:0 0 18px">${t.outro}</p>
-  <p style="font-size:12px;color:#9a9388;border-top:1px solid #ece5d8;padding-top:16px;margin:0">${t.footer}</p>
-</div>
-</body></html>`;
+  <p style="font-size:13px;color:#6b665d;line-height:1.6;margin:0 0 18px">${t.outro}</p>`;
+
+  const html = renderEnvelope(t.greeting(name), t.intro, body, t.footer);
 
   const textRows = rows.map(([k, v]) => `${k}: ${v}`).join("\n");
   const text = `${t.greeting(input.firstName)}\n\n${t.intro}\n\n${textRows}\n\n${t.cta}: ${input.miReservaUrl}\n\n${t.outro}\n${t.footer}`;
@@ -190,29 +205,17 @@ export function buildReleaseEmail(input: ReleaseEmailInput): BuiltEmail {
     [t.labels.checkOut, fmtDate(input.checkOut, locale)],
   ];
 
-  const rowsHtml = rows
-    .map(
-      ([k, v]) =>
-        `<tr><td style="padding:8px 0;color:#6b665d;font-size:14px">${k}</td>` +
-        `<td style="padding:8px 0;text-align:right;color:#23362B;font-size:14px;font-weight:600">${v}</td></tr>`,
-    )
-    .join("");
+  const rowsHtml = renderRows(rows);
 
-  const html = `<!doctype html><html><body style="margin:0;background:#F8F5F0;font-family:Arial,Helvetica,sans-serif">
-<div style="max-width:520px;margin:0 auto;padding:32px 24px">
-  <h1 style="font-size:22px;color:#23362B;margin:0 0 4px">Aruma Lodge</h1>
-  <p style="font-size:15px;color:#23362B;margin:18px 0 4px">${t.greeting(esc(input.firstName))}</p>
-  <p style="font-size:15px;color:#5b5347;line-height:1.6;margin:0 0 22px">${t.intro}</p>
-  <table style="width:100%;border-collapse:collapse;background:#fff;border:1px solid #ece5d8;border-radius:8px;padding:8px 18px">
+  const body = `<table style="width:100%;border-collapse:collapse;background:#fff;border:1px solid #ece5d8;border-radius:8px;padding:8px 18px">
     ${rowsHtml}
   </table>
   <p style="font-size:13px;color:#6b665d;line-height:1.6;margin:22px 0 18px">${t.outro}</p>
   <div style="text-align:center;margin:26px 0">
     <a href="${input.whatsappUrl}" style="display:inline-block;background:#A04B2A;color:#F8F5F0;text-decoration:none;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:14px 28px;border-radius:4px">${t.cta}</a>
-  </div>
-  <p style="font-size:12px;color:#9a9388;border-top:1px solid #ece5d8;padding-top:16px;margin:0">${t.footer}</p>
-</div>
-</body></html>`;
+  </div>`;
+
+  const html = renderEnvelope(t.greeting(esc(input.firstName)), t.intro, body, t.footer);
 
   const textRows = rows.map(([k, v]) => `${k}: ${v}`).join("\n");
   const text = `${t.greeting(input.firstName)}\n\n${t.intro}\n\n${textRows}\n\n${t.outro}\n\n${t.cta}: ${input.whatsappUrl}\n${t.footer}`;
