@@ -28,6 +28,12 @@ vi.mock("@/lib/reservation/email/guest", () => ({
   sendConfirmationEmailOnce: (...a: unknown[]) => sendConfirmationEmailOnce(...a),
 }));
 
+const notifyAdminNewReservation = vi.fn();
+vi.mock("@/lib/reservation/email/admin", () => ({
+  notifyAdminNewReservation: (...a: unknown[]) => notifyAdminNewReservation(...a),
+  alertAdminPaymentWithoutSlot: vi.fn(),
+}));
+
 import { POST } from "@/app/api/webhooks/mercadopago/route";
 
 const SECRET = "test-secret";
@@ -67,6 +73,7 @@ beforeEach(() => {
   upsertConfirmedByCode.mockReset();
   upsertConfirmedByCode.mockResolvedValue(undefined);
   sendConfirmationEmailOnce.mockReset();
+  notifyAdminNewReservation.mockReset();
   process.env.MERCADOPAGO_WEBHOOK_SECRET = SECRET;
 });
 afterEach(() => { delete process.env.MERCADOPAGO_WEBHOOK_SECRET; });
@@ -131,5 +138,27 @@ describe("POST /api/webhooks/mercadopago", () => {
     expect(res.status).toBe(200);
     expect(createBookingEvent).not.toHaveBeenCalled();
     expect(upsertConfirmedByCode).not.toHaveBeenCalled();
+  });
+
+  it("approved nuevo → avisa al dueño", async () => {
+    getPayment.mockResolvedValue(APPROVED_PAYMENT);
+    findBookingEventByCode.mockResolvedValue(null);
+    isRangeAvailable.mockResolvedValue(true);
+    createBookingEvent.mockResolvedValue({ eventId: "evt-1" });
+    await POST(req("pay-1", "req-1", true));
+    expect(notifyAdminNewReservation).toHaveBeenCalledOnce();
+    expect(notifyAdminNewReservation.mock.calls[0][0]).toMatchObject({
+      code: "ARM-2026-AB12",
+      paymentMethod: "card",
+    });
+  });
+
+  it("rama idempotente: NO vuelve a avisar al dueño en un reintento de MP", async () => {
+    getPayment.mockResolvedValue(APPROVED_PAYMENT);
+    findBookingEventByCode.mockResolvedValue({ eventId: "evt-existing" });
+    await POST(req("pay-1", "req-1", true));
+    // La confirmación al huésped sí sale: deduplica por columna. Este aviso no.
+    expect(sendConfirmationEmailOnce).toHaveBeenCalledWith("ARM-2026-AB12");
+    expect(notifyAdminNewReservation).not.toHaveBeenCalled();
   });
 });

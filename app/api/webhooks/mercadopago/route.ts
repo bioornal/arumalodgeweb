@@ -7,6 +7,7 @@ import {
 } from "@/lib/reservation/calendar.server";
 import { upsertConfirmedByCode, type Locale } from "@/lib/reservation/reservations.server";
 import { sendConfirmationEmailOnce } from "@/lib/reservation/email/guest";
+import { notifyAdminNewReservation } from "@/lib/reservation/email/admin";
 import type { UnitId } from "@/lib/reservation/reducer";
 
 const VALID_UNITS: UnitId[] = ["yvyra", "mberu", "tatu"];
@@ -110,6 +111,20 @@ export async function POST(req: Request) {
       console.error("[webhook] persist supabase fallo:", err instanceof Error ? err.message : err);
     }
     await sendConfirmationEmailOnce(code);
+    await notifyAdminNewReservation({
+      code,
+      unitName: String(m.unit_name),
+      firstName: String(m.first_name),
+      lastName: String(m.last_name),
+      email: String(m.email),
+      phone: String(m.phone ?? ""),
+      checkIn: String(m.check_in),
+      checkOut: String(m.check_out),
+      nights: Number(m.nights),
+      guests: Number(m.guests),
+      total: Number(m.total),
+      paymentMethod: "card",
+    });
   } catch (err) {
     console.error("[webhook] confirmación fallo:", err instanceof Error ? err.message : err);
     return NextResponse.json({ error: "confirm" }, { status: 502 });

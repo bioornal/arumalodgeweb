@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isRangeAvailable, createPendingEvent, deleteEvent } from "@/lib/reservation/calendar.server";
 import { uploadComprobante, removeComprobante, isAllowedMime, MAX_BYTES } from "@/lib/reservation/comprobante.server";
 import { insertReservation, generateUniqueBookingCode } from "@/lib/reservation/reservations.server";
+import { notifyAdminNewReservation } from "@/lib/reservation/email/admin";
 import { getUnit } from "@/lib/units";
 import { computeNights } from "@/lib/reservation/pricing";
 import { methodTotal } from "@/lib/reservation/method-pricing";
@@ -144,6 +145,11 @@ export async function POST(req: Request) {
     await removeComprobante(comprobantePath);
     return NextResponse.json({ error: "db" }, { status: 502 });
   }
+
+  await notifyAdminNewReservation({
+    code, unitName: unit.name, firstName, lastName, email, phone,
+    checkIn, checkOut, nights, guests, total, paymentMethod: "transfer",
+  });
 
   return NextResponse.json({ status: "pending", code });
 }

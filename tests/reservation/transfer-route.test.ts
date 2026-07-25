@@ -45,6 +45,12 @@ vi.mock("@/lib/site-settings.server", () => ({
   getBookingMode: vi.fn(async () => "online" as const),
 }));
 
+const notifyAdminNewReservation = vi.fn();
+vi.mock("@/lib/reservation/email/admin", () => ({
+  notifyAdminNewReservation: (...a: unknown[]) => notifyAdminNewReservation(...a),
+  alertAdminPaymentWithoutSlot: vi.fn(),
+}));
+
 import { resetRateLimits } from "@/lib/rate-limit";
 import { POST } from "@/app/api/reservations/transfer/route";
 

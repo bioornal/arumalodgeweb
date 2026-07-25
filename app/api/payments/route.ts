@@ -15,6 +15,7 @@ import { insertReservation, generateUniqueBookingCode } from "@/lib/reservation/
 import { isWhatsAppBookingMode } from "@/lib/booking-mode";
 import { getBookingMode } from "@/lib/site-settings.server";
 import { sendConfirmationEmailOnce } from "@/lib/reservation/email/guest";
+import { notifyAdminNewReservation } from "@/lib/reservation/email/admin";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
 import type { UnitId } from "@/lib/reservation/reducer";
 
@@ -200,6 +201,13 @@ export async function POST(req: Request) {
       console.error("[payments] persist supabase (approved) fallo:", err instanceof Error ? err.message : err);
     }
     await sendConfirmationEmailOnce(code);
+    await notifyAdminNewReservation({
+      code, unitName: unit.name,
+      firstName: firstName as string, lastName: lastName as string,
+      email: email as string, phone: phoneStr,
+      checkIn, checkOut, nights, guests: guests as number, total,
+      paymentMethod: "card",
+    });
     return NextResponse.json({ status: "approved", code, unitId, checkIn, checkOut, guests, total });
   }
 
