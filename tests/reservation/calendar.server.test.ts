@@ -104,6 +104,57 @@ describe("isRangeAvailable", () => {
     expect(ok).toBe(false); // ninguno solapa, pero la página llena → NO disponible
   });
 
+  it("false cuando un evento con hora (dateTime) cae en un día del rango", async () => {
+    stubFetch({
+      events: () =>
+        new Response(
+          JSON.stringify({
+            items: [
+              {
+                start: { dateTime: "2026-07-03T14:00:00-03:00" },
+                end: { dateTime: "2026-07-03T20:00:00-03:00" },
+              },
+            ],
+          }),
+          { status: 200 },
+        ),
+    });
+    const ok = await isRangeAvailable("yvyra", { from: "2026-07-02", to: "2026-07-05" });
+    expect(ok).toBe(false);
+  });
+
+  it("true cuando un evento está cancelado o marcado como transparente", async () => {
+    stubFetch({
+      events: () =>
+        new Response(
+          JSON.stringify({
+            items: [
+              { start: { date: "2026-07-03" }, end: { date: "2026-07-04" }, status: "cancelled" },
+              { start: { date: "2026-07-03" }, end: { date: "2026-07-04" }, transparency: "transparent" },
+            ],
+          }),
+          { status: 200 },
+        ),
+    });
+    const ok = await isRangeAvailable("yvyra", { from: "2026-07-02", to: "2026-07-05" });
+    expect(ok).toBe(true);
+  });
+
+  it("resuelve env primaria ARUMA_CAL_AMAMBAY correctamente", async () => {
+    process.env.ARUMA_CAL_AMAMBAY = "amambay@group.calendar.google.com";
+    let calledUrl = "";
+    stubFetch({
+      events: (url) => {
+        calledUrl = url;
+        return new Response(JSON.stringify({ items: [] }), { status: 200 });
+      },
+    });
+    const ok = await isRangeAvailable("amambay", { from: "2026-07-02", to: "2026-07-05" });
+    expect(ok).toBe(true);
+    expect(calledUrl).toContain("amambay%40group.calendar.google.com");
+    delete process.env.ARUMA_CAL_AMAMBAY;
+  });
+
   it("lanza si falta GOOGLE_SERVICE_ACCOUNT_JSON", async () => {
     delete process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
     stubFetch({ events: () => new Response(JSON.stringify({ items: [] }), { status: 200 }) });

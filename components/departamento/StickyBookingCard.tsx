@@ -12,6 +12,8 @@ import type { Unit } from "@/lib/units";
 import { isWhatsAppBookingMode, type BookingMode } from "@/lib/booking-mode";
 import { waLink } from "@/lib/contact";
 import { formatDateOnly } from "@/lib/reservation/booking";
+import { getAvailability } from "@/lib/reservation/availability";
+import type { UnitId } from "@/lib/reservation/reducer";
 
 export function StickyBookingCard({
   unit,
@@ -35,6 +37,19 @@ export function StickyBookingCard({
   const [checkOut, setCheckOut] = useState<Date | null>(null);
   const [guests, setGuests] = useState<number>(() => Math.min(2, unit.specs.guests));
   const [open, setOpen] = useState<null | "arrival" | "departure">(null);
+  const [disabledDates, setDisabledDates] = useState<Date[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    const now = new Date();
+    const nextYear = new Date(now.getFullYear() + 1, now.getMonth(), now.getDate());
+    getAvailability(unit.slug as UnitId, { from: now, to: nextYear }).then((res) => {
+      if (active) setDisabledDates(res.disabledDates);
+    });
+    return () => {
+      active = false;
+    };
+  }, [unit.slug]);
 
   useEffect(() => {
     if (!open) return;
@@ -234,7 +249,7 @@ export function StickyBookingCard({
                   locale={dateFnsLocale}
                   defaultMonth={checkIn ?? new Date()}
                   weekStartsOn={1}
-                  disabled={{ before: new Date() }}
+                  disabled={[{ before: new Date() }, ...disabledDates]}
                   modifiers={{ picked: checkIn ? [checkIn] : [] }}
                   modifiersClassNames={{ picked: "rdp-aruma-end" }}
                   onDayClick={pickArrival}
@@ -254,7 +269,7 @@ export function StickyBookingCard({
                   locale={dateFnsLocale}
                   defaultMonth={checkIn}
                   weekStartsOn={1}
-                  disabled={{ before: checkIn }}
+                  disabled={[{ before: checkIn }, ...disabledDates]}
                   modifiers={{ picked: checkOut ? [checkOut] : [] }}
                   modifiersClassNames={{ picked: "rdp-aruma-end" }}
                   onDayClick={pickDeparture}

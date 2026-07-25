@@ -33,8 +33,10 @@ function loadServiceAccount(): ServiceAccount {
 }
 
 function resolveCalendarId(unitId: UnitId): string {
-  const id = process.env[CAL_ENV_BY_UNIT[unitId]];
-  if (!id) throw new Error(`Falta env ${CAL_ENV_BY_UNIT[unitId]}`);
+  const primaryKey = `ARUMA_CAL_${unitId.toUpperCase()}`;
+  const legacyKey = CAL_ENV_BY_UNIT[unitId];
+  const id = process.env[primaryKey] || (legacyKey ? process.env[legacyKey] : undefined);
+  if (!id) throw new Error(`Falta env ${primaryKey} (o ${legacyKey ?? ""})`);
   return id;
 }
 
@@ -113,16 +115,25 @@ export async function isRangeAvailable(
   });
   if (!res.ok) throw new Error(`events.list failed: ${res.status}`);
   const json = (await res.json()) as {
-    items?: Array<{ start?: { date?: string; dateTime?: string }; end?: { date?: string; dateTime?: string } }>;
+    items?: Array<{
+      status?: string;
+      transparency?: string;
+      start?: { date?: string; dateTime?: string };
+      end?: { date?: string; dateTime?: string };
+    }>;
   };
   const items = json.items ?? [];
   // Página llena: pudo haber más eventos sin paginar. Fail-closed (camino del dinero):
   // ante incertidumbre, marcamos como NO disponible en vez de arriesgar doble-booking.
   if (items.length >= EVENTS_PAGE_SIZE) return false;
   for (const ev of items) {
-    const evStart = ev.start?.date ?? ev.start?.dateTime?.slice(0, 10);
-    const evEnd = ev.end?.date ?? ev.end?.dateTime?.slice(0, 10);
+    if (ev.status === "cancelled" || ev.transparency === "transparent") continue;
+    let evStart = ev.start?.date ?? ev.start?.dateTime?.slice(0, 10);
+    let evEnd = ev.end?.date ?? ev.end?.dateTime?.slice(0, 10);
     if (!evStart || !evEnd) continue;
+    if (evStart === evEnd) {
+      evEnd = shiftDate(evStart, 1);
+    }
     if (overlaps(evStart, evEnd, range.from, range.to)) return false;
   }
   return true;
