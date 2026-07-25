@@ -201,6 +201,7 @@ Refactor puro: **no cambia ningún comportamiento observable**. Los tests existe
 
 **Files:**
 - Rename: `aruma-web/lib/reservation/email-template.ts` → `aruma-web/lib/reservation/email/guest-templates.ts`
+- Create: `aruma-web/lib/reservation/email/format.ts`
 - Create: `aruma-web/lib/reservation/email/guest.ts`
 - Delete: `aruma-web/lib/reservation/email.server.ts`
 - Rename: `aruma-web/tests/reservation/email-server.test.ts` → `aruma-web/tests/reservation/email-guest.test.ts`
@@ -223,6 +224,10 @@ Refactor puro: **no cambia ningún comportamiento observable**. Los tests existe
 
   // lib/reservation/email/guest.ts
   export async function sendConfirmationEmailOnce(code: string): Promise<void>;
+
+  // lib/reservation/email/format.ts — helpers compartidos con admin.ts (Task 5)
+  export function esc(s: string): string;
+  export function money(total: number): string;
   ```
 
 - [ ] **Step 1: Mover los archivos con git**
@@ -234,7 +239,40 @@ git mv tests/reservation/email-server.test.ts tests/reservation/email-guest.test
 git rm lib/reservation/email.server.ts
 ```
 
-- [ ] **Step 2: Crear `guest.ts`**
+- [ ] **Step 2: Extraer los helpers compartidos a `format.ts`**
+
+`esc` y `money` hoy son privados de `email-template.ts`, y `admin.ts` (Task 5) los
+necesita igual. Se extraen ahora para no terminar con dos copias.
+
+Create `aruma-web/lib/reservation/email/format.ts`, moviendo el cuerpo de las dos
+funciones tal cual estaban:
+
+```ts
+/** Escapa texto para interpolarlo en el HTML de un email. */
+export function esc(s: string): string {
+  return s.replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!),
+  );
+}
+
+/** Total en pesos, con separadores de miles es-AR. */
+export function money(total: number): string {
+  return `$${new Intl.NumberFormat("es-AR").format(total)}`;
+}
+```
+
+En `guest-templates.ts`, borrar las definiciones locales de `esc` (líneas 60-64) y
+`money` (líneas 73-75) y agregar el import:
+
+```ts
+import { esc, money } from "./format";
+```
+
+`fmtDate` **se queda en `guest-templates.ts`**: depende de `LOCALE_TAG` y solo la
+usan las plantillas del huésped. Los emails del dueño son siempre en español y
+muestran las fechas ISO crudas.
+
+- [ ] **Step 3: Crear `guest.ts`**
 
 Create `aruma-web/lib/reservation/email/guest.ts`. Es el contenido del viejo `email.server.ts` con dos cambios: importa `sendEmail` en vez de instanciar `Resend`, y el `from` ya no se resuelve acá.
 
@@ -291,7 +329,7 @@ export async function sendConfirmationEmailOnce(code: string): Promise<void> {
 
 > El chequeo de `RESEND_API_KEY` **queda acá además de en `client.ts`**. No es redundancia: sin él, `markConfirmationEmailSent` marcaría la reserva como enviada aunque el envío no ocurra, y ese email se perdería para siempre. Hay un test que lo cubre.
 
-- [ ] **Step 3: Actualizar los imports de los tests**
+- [ ] **Step 4: Actualizar los imports de los tests**
 
 En `tests/reservation/email-guest.test.ts`, línea 14:
 
@@ -309,7 +347,7 @@ vi.mock("@/lib/reservation/email/guest", () => ({
 }));
 ```
 
-- [ ] **Step 4: Actualizar los call sites y sacar los try/catch**
+- [ ] **Step 5: Actualizar los call sites y sacar los try/catch**
 
 `client.ts` ya garantiza que nada lance, así que los `try/catch` alrededor de los envíos son ruido.
 
@@ -337,13 +375,13 @@ En `app/api/admin/reservations/[id]/route.ts` línea 5, el mismo cambio de impor
       await sendConfirmationEmailOnce(r.code);
 ```
 
-- [ ] **Step 5: Verificar que todo sigue verde**
+- [ ] **Step 6: Verificar que todo sigue verde**
 
 Run: `pnpm test && npx tsc --noEmit`
 
 Expected: PASS. Ningún test debería haber cambiado de comportamiento — solo de ruta. Si algún test falla por algo que no sea un import, la mudanza cambió comportamiento y hay que revisarlo antes de seguir.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 7: Commit**
 
 ```bash
 git add -A lib/reservation tests app/api
@@ -1005,6 +1043,7 @@ Create `aruma-web/lib/reservation/email/admin.ts`:
 
 ```ts
 import { sendEmail } from "./client";
+import { esc, money } from "./format";
 
 export type AdminNewReservationInput = {
   code: string;
@@ -1033,12 +1072,6 @@ function adminTo(): string | null {
     return null;
   }
   return to;
-}
-
-function esc(s: string): string {
-  return s.replace(/[&<>"']/g, (c) =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!),
-  );
 }
 
 function rowsToHtml(rows: [string, string][]): string {
@@ -1073,7 +1106,7 @@ export async function notifyAdminNewReservation(i: AdminNewReservationInput): Pr
     ["Check-out", i.checkOut],
     ["Noches", String(i.nights)],
     ["Huéspedes", String(i.guests)],
-    ["Total", `$${new Intl.NumberFormat("es-AR").format(i.total)}`],
+    ["Total", money(i.total)],
     ["Huésped", `${i.firstName} ${i.lastName}`],
     ["Email", i.email],
     ["Teléfono", i.phone || "—"],
@@ -1318,7 +1351,7 @@ export async function alertAdminPaymentWithoutSlot(i: AdminCriticalAlertInput): 
     ["Alojamiento", i.unitName],
     ["Check-in", i.checkIn],
     ["Check-out", i.checkOut],
-    ["Total cobrado", `$${new Intl.NumberFormat("es-AR").format(i.total)}`],
+    ["Total cobrado", money(i.total)],
     ["Huésped", `${i.firstName} ${i.lastName}`],
     ["Email", i.email],
     ["Teléfono", i.phone || "—"],
