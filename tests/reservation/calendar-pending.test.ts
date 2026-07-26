@@ -48,6 +48,13 @@ describe("calendar pending/confirm/delete", () => {
     expect(body.extendedProperties.private.status).toBe("pending_transfer");
   });
 
+  it("createPendingEvent marca el evento como ocupado (transparency opaque)", async () => {
+    await createPendingEvent("irupe", INPUT);
+    const lastCall = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls.at(-1)!;
+    const body = JSON.parse((lastCall[1] as RequestInit).body as string);
+    expect(body.transparency).toBe("opaque");
+  });
+
   it("confirmEvent hace PATCH del evento", async () => {
     await confirmEvent("irupe", "evt-1");
     const lastCall = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls.at(-1)!;

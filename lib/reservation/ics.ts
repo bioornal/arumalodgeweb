@@ -41,7 +41,12 @@ function midnight(d: Date): Date {
  * - all-day: `[DTSTART, DTEND)` con DTEND exclusivo (semántica de turnover).
  * - con hora: ocupa los días calendario que toca, end inclusivo.
  * - sin DTEND: ocupa solo el día de DTSTART.
- * - ignora STATUS:CANCELLED y TRANSP:TRANSPARENT.
+ * - ignora STATUS:CANCELLED.
+ *
+ * TRANSP:TRANSPARENT NO se ignora: Google crea los eventos de día completo con
+ * disponibilidad "Libre" por defecto, así que filtrarlos dejaba pasar reservas
+ * reales cargadas a mano. Estos calendarios son dedicados por unidad: cualquier
+ * evento vigente es una ocupación.
  *
  * Limitación conocida (fuera de alcance): para eventos con hora se usa la porción
  * de fecha YYYYMMDD del valor tal cual, sin convertir la zona horaria (`Z`/`TZID`).
@@ -63,8 +68,6 @@ export function parseIcsBusyDates(icsText: string, range: DateRange): Date[] {
 
     const status = getProp(block, "STATUS");
     if (status && status.value.toUpperCase() === "CANCELLED") continue;
-    const transp = getProp(block, "TRANSP");
-    if (transp && transp.value.toUpperCase() === "TRANSPARENT") continue;
 
     const dtStart = getProp(block, "DTSTART");
     if (!dtStart) continue;

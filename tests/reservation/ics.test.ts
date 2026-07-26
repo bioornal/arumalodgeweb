@@ -49,11 +49,14 @@ describe("parseIcsBusyDates", () => {
     expect(parseIcsBusyDates(text, RANGE)).toEqual([]);
   });
 
-  it("ignora eventos TRANSP:TRANSPARENT (libres)", () => {
+  // Google Calendar crea los eventos de día completo con disponibilidad "Libre"
+  // (TRANSP:TRANSPARENT) por defecto. Estos calendarios son dedicados por unidad:
+  // cualquier evento vigente es una ocupación, sin importar la transparencia.
+  it("bloquea eventos TRANSP:TRANSPARENT (default de Google para all-day)", () => {
     const text = ics(
       vevent(["DTSTART;VALUE=DATE:20260610", "DTEND;VALUE=DATE:20260611", "TRANSP:TRANSPARENT"]),
     );
-    expect(parseIcsBusyDates(text, RANGE)).toEqual([]);
+    expect(parseIcsBusyDates(text, RANGE).map(ymd)).toEqual(["2026-06-10"]);
   });
 
   it("ignora eventos fuera del rango consultado", () => {
@@ -88,11 +91,11 @@ describe("parseIcsBusyDates", () => {
     expect(parseIcsBusyDates(text, RANGE).map(ymd)).toEqual(["2026-06-15"]);
   });
 
-  it("STATUS/TRANSP se comparan sin distinguir mayúsculas", () => {
+  it("STATUS se compara sin distinguir mayúsculas", () => {
     const text = ics(
       vevent(["DTSTART;VALUE=DATE:20260610", "DTEND;VALUE=DATE:20260611", "STATUS:cancelled"]),
       vevent(["DTSTART;VALUE=DATE:20260620", "DTEND;VALUE=DATE:20260621", "TRANSP:transparent"]),
     );
-    expect(parseIcsBusyDates(text, RANGE)).toEqual([]);
+    expect(parseIcsBusyDates(text, RANGE).map(ymd)).toEqual(["2026-06-20"]);
   });
 });

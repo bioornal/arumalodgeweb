@@ -127,8 +127,11 @@ export async function isRangeAvailable(
   // ante incertidumbre, marcamos como NO disponible en vez de arriesgar doble-booking.
   if (items.length >= EVENTS_PAGE_SIZE) return false;
   for (const ev of items) {
-    if (ev.status === "cancelled" || ev.transparency === "transparent") continue;
-    let evStart = ev.start?.date ?? ev.start?.dateTime?.slice(0, 10);
+    // `transparency: "transparent"` NO exime: Google marca los all-day como
+    // "Libre" por defecto y una reserva cargada a mano llegaría así. Calendario
+    // dedicado por unidad → todo evento vigente ocupa.
+    if (ev.status === "cancelled") continue;
+    const evStart = ev.start?.date ?? ev.start?.dateTime?.slice(0, 10);
     let evEnd = ev.end?.date ?? ev.end?.dateTime?.slice(0, 10);
     if (!evStart || !evEnd) continue;
     if (evStart === evEnd) {
@@ -161,6 +164,8 @@ export async function createBookingEvent(
     ].join("\n"),
     start: { date: input.checkIn },
     end: { date: input.checkOut },
+    // Explícito: que el evento se vea "Ocupado" también en la UI de Google.
+    transparency: "opaque",
     extendedProperties: {
       private: {
         code: input.code,
@@ -227,6 +232,7 @@ export async function createPendingEvent(
     ].join("\n"),
     start: { date: input.checkIn },
     end: { date: input.checkOut },
+    transparency: "opaque",
     extendedProperties: {
       private: {
         code: input.code,

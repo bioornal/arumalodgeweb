@@ -123,14 +123,13 @@ describe("isRangeAvailable", () => {
     expect(ok).toBe(false);
   });
 
-  it("true cuando un evento está cancelado o marcado como transparente", async () => {
+  it("true cuando el único evento que solapa está cancelado", async () => {
     stubFetch({
       events: () =>
         new Response(
           JSON.stringify({
             items: [
               { start: { date: "2026-07-03" }, end: { date: "2026-07-04" }, status: "cancelled" },
-              { start: { date: "2026-07-03" }, end: { date: "2026-07-04" }, transparency: "transparent" },
             ],
           }),
           { status: 200 },
@@ -138,6 +137,24 @@ describe("isRangeAvailable", () => {
     });
     const ok = await isRangeAvailable("yvyra", { from: "2026-07-02", to: "2026-07-05" });
     expect(ok).toBe(true);
+  });
+
+  // Los eventos all-day cargados a mano en Google salen como "Libre"
+  // (transparency: transparent); igual son ocupaciones reales de la unidad.
+  it("false cuando el evento que solapa está marcado como transparente", async () => {
+    stubFetch({
+      events: () =>
+        new Response(
+          JSON.stringify({
+            items: [
+              { start: { date: "2026-07-03" }, end: { date: "2026-07-04" }, transparency: "transparent" },
+            ],
+          }),
+          { status: 200 },
+        ),
+    });
+    const ok = await isRangeAvailable("yvyra", { from: "2026-07-02", to: "2026-07-05" });
+    expect(ok).toBe(false);
   });
 
   it("resuelve env primaria ARUMA_CAL_AMAMBAY correctamente", async () => {
@@ -206,6 +223,22 @@ describe("createBookingEvent", () => {
     expect(captured!.extendedProperties.private.code).toBe("ARM-2026-AB12");
     expect(captured!.extendedProperties.private.status).toBe("paid");
     expect(captured!.extendedProperties.private.paymentId).toBe("pay-999");
+  });
+
+  it("marca el evento como ocupado (transparency opaque)", async () => {
+    let captured: { transparency?: string } | null = null;
+    stubFetch({
+      events: (_url, init) => {
+        captured = JSON.parse(String(init!.body)) as { transparency?: string };
+        return new Response(JSON.stringify({ id: "evt-123" }), { status: 200 });
+      },
+    });
+    await createBookingEvent("yvyra", {
+      unitName: "Suite Yvyrá", firstName: "J", lastName: "P", email: "j@t.com",
+      phone: "", guests: 1, checkIn: "2026-07-02", checkOut: "2026-07-05",
+      nights: 3, total: 395, code: "ARM-2026-AB12", paymentId: "x",
+    });
+    expect(captured!.transparency).toBe("opaque");
   });
 
   it("lanza si el insert falla", async () => {
