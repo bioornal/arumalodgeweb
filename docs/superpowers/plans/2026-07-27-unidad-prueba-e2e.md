@@ -991,7 +991,15 @@ Reemplazá el `useMemo` de las líneas 27-30:
   );
 ```
 
-- [ ] **Step 3: Flat breakdown in `OrderSummary`**
+- [ ] **Step 3: Flat breakdown in `OrderSummary`** — ⚠️ ADELANTADO A LA TASK 3 (2026-07-27)
+
+**No hagas este paso.** Al ampliar `UnitId` en la Task 3, `tsc` falla en
+`OrderSummary.tsx:27` (`rates.nightly[state.unitId]` indexa un
+`Record<UnitSlug, number>` con el tipo ya ancho). Dejar el arreglo acá dejaría
+`tsc` roto entre la Task 3 y la Task 6, y cada tarea tiene que cerrar en verde.
+El cambio completo se hizo en la Task 3. Pasá directo al Step 4.
+
+<details><summary>Contenido original (ya aplicado en la Task 3)</summary>
 
 En `components/reservas/OrderSummary.tsx`, agregá al import de `test-unit`:
 
@@ -1041,6 +1049,8 @@ Reemplazá el bloque "Price breakdown" (líneas 96-112) por:
         </div>
       )}
 ```
+
+</details>
 
 - [ ] **Step 4: Force card in `StepPago`**
 
