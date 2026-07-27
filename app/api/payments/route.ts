@@ -15,7 +15,7 @@ import { insertReservation, generateUniqueBookingCode } from "@/lib/reservation/
 import { isWhatsAppBookingMode } from "@/lib/booking-mode";
 import { getBookingMode } from "@/lib/site-settings.server";
 import { sendConfirmationEmailOnce } from "@/lib/reservation/email/guest";
-import { notifyAdminNewReservation } from "@/lib/reservation/email/admin";
+import { notifyAdminNewReservation, alertAdminPaymentWithoutSlot } from "@/lib/reservation/email/admin";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
 import type { UnitId } from "@/lib/reservation/reducer";
 
@@ -186,6 +186,21 @@ export async function POST(req: Request) {
       });
     } catch (err) {
       console.error("[payments] insert fallo:", err instanceof Error ? err.message : err);
+      // La tarjeta ya se cobró (outcome.status === "approved") y no va a quedar
+      // ni evento ni reserva: es plata cobrada sin slot. Fail-soft (client.ts
+      // nunca lanza) — un alert que falla no debe impedir el 502 de abajo.
+      await alertAdminPaymentWithoutSlot({
+        code,
+        paymentId: outcome.id,
+        unitName: unit.name,
+        checkIn,
+        checkOut,
+        firstName: firstName as string,
+        lastName: lastName as string,
+        email: email as string,
+        phone: phoneStr,
+        total,
+      });
       return NextResponse.json({ error: "calendar" }, { status: 502 });
     }
     try {

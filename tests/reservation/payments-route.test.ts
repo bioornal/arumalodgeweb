@@ -43,9 +43,10 @@ vi.mock("@/lib/site-settings.server", () => ({
 }));
 
 const notifyAdminNewReservation = vi.fn();
+const alertAdminPaymentWithoutSlot = vi.fn();
 vi.mock("@/lib/reservation/email/admin", () => ({
   notifyAdminNewReservation: (...a: unknown[]) => notifyAdminNewReservation(...a),
-  alertAdminPaymentWithoutSlot: vi.fn(),
+  alertAdminPaymentWithoutSlot: (...a: unknown[]) => alertAdminPaymentWithoutSlot(...a),
 }));
 
 import { resetRateLimits } from "@/lib/rate-limit";
@@ -80,6 +81,8 @@ beforeEach(() => {
   insertReservation.mockReset();
   insertReservation.mockResolvedValue(undefined);
   sendConfirmationEmailOnce.mockReset();
+  notifyAdminNewReservation.mockReset();
+  alertAdminPaymentWithoutSlot.mockReset();
   delete process.env.PAYMENTS_MOCK;
 });
 afterEach(() => { delete process.env.PAYMENTS_MOCK; });
@@ -167,6 +170,20 @@ describe("POST /api/payments", () => {
     createBookingEvent.mockRejectedValue(new Error("insert fail"));
     const res = await POST(post(VALID));
     expect(res.status).toBe(502);
+  });
+
+  it("502 tras approved + insert de evento fallido → avisa al dueño (plata cobrada sin reserva)", async () => {
+    isRangeAvailable.mockResolvedValue(true);
+    createCardPayment.mockResolvedValue({ id: "pay-9", status: "approved" });
+    createBookingEvent.mockRejectedValue(new Error("insert fail"));
+    const res = await POST(post(VALID));
+    expect(res.status).toBe(502);
+    expect(alertAdminPaymentWithoutSlot).toHaveBeenCalledOnce();
+    const arg = alertAdminPaymentWithoutSlot.mock.calls[0][0];
+    expect(arg.paymentId).toBe("pay-9");
+    expect(arg.code).toMatch(/^ARM-2026-TEST$/);
+    expect(arg.email).toBe(VALID.email);
+    expect(insertReservation).not.toHaveBeenCalled();
   });
 
   it("modo mock: mockOutcome approved crea evento sin llamar a MP", async () => {
