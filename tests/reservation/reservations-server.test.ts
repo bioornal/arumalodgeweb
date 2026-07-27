@@ -18,6 +18,7 @@ import {
   upsertConfirmedByCode,
   listReservations,
   setReservationStatus,
+  transitionReservationStatus,
   markConfirmationEmailSent,
 } from "@/lib/reservation/reservations.server";
 
@@ -103,6 +104,44 @@ describe("reservations.server", () => {
       total: 1, paymentMethod: "transfer", status: "pending",
     });
     expect(insert.mock.calls[1][0].locale).toBe("es");
+  });
+
+  it("transitionReservationStatus gana el CAS: pending→released, devuelve true y filtra por status=from", async () => {
+    const selectFn = vi.fn().mockResolvedValue({ data: [{ id: "id-1", status: "released" }], error: null });
+    const eqStatusFn = vi.fn().mockReturnValue({ select: selectFn });
+    const eqIdFn = vi.fn().mockReturnValue({ eq: eqStatusFn });
+    const updateFn = vi.fn().mockReturnValue({ eq: eqIdFn });
+    from.mockReturnValue({ update: updateFn });
+
+    const won = await transitionReservationStatus("id-1", "pending", "released");
+    expect(won).toBe(true);
+    expect(updateFn).toHaveBeenCalledWith({ status: "released" });
+    expect(eqIdFn).toHaveBeenCalledWith("id", "id-1");
+    expect(eqStatusFn).toHaveBeenCalledWith("status", "pending");
+  });
+
+  it("transitionReservationStatus pierde el CAS (ya no estaba en 'from'): devuelve false", async () => {
+    const selectFn = vi.fn().mockResolvedValue({ data: [], error: null });
+    const eqStatusFn = vi.fn().mockReturnValue({ select: selectFn });
+    const eqIdFn = vi.fn().mockReturnValue({ eq: eqStatusFn });
+    const updateFn = vi.fn().mockReturnValue({ eq: eqIdFn });
+    from.mockReturnValue({ update: updateFn });
+
+    const won = await transitionReservationStatus("id-1", "pending", "released");
+    expect(won).toBe(false);
+  });
+
+  it("transitionReservationStatus a 'confirmed' setea confirmed_at", async () => {
+    const selectFn = vi.fn().mockResolvedValue({ data: [{ id: "id-1" }], error: null });
+    const eqStatusFn = vi.fn().mockReturnValue({ select: selectFn });
+    const eqIdFn = vi.fn().mockReturnValue({ eq: eqStatusFn });
+    const updateFn = vi.fn().mockReturnValue({ eq: eqIdFn });
+    from.mockReturnValue({ update: updateFn });
+
+    await transitionReservationStatus("id-1", "pending", "confirmed");
+    const patch = updateFn.mock.calls[0][0];
+    expect(patch.status).toBe("confirmed");
+    expect(patch.confirmed_at).toBeTypeOf("string");
   });
 
   it("markConfirmationEmailSent devuelve la fila solo si ganó el flip (data no vacía)", async () => {

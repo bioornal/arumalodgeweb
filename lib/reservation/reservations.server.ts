@@ -156,6 +156,30 @@ export async function setReservationStatus(
 }
 
 /**
+ * Compare-and-swap: cambia el estado solo si la fila sigue en `from`. Devuelve
+ * true si esta llamada ganó la transición, false si el estado ya no era
+ * `from` (otro proceso — otro click del admin, otra pestaña — ya la hizo).
+ *
+ * Mismo patrón que `markConfirmationEmailSent`: UPDATE condicional con
+ * `.select()`, y se decide por `rows.length`, no por asumir éxito.
+ */
+export async function transitionReservationStatus(
+  id: string, from: ReservationStatus, to: ReservationStatus,
+): Promise<boolean> {
+  const patch: Record<string, unknown> = { status: to };
+  if (to === "confirmed") patch.confirmed_at = new Date().toISOString();
+  const { data, error } = await getServiceClient()
+    .from("reservations")
+    .update(patch)
+    .eq("id", id)
+    .eq("status", from)
+    .select();
+  if (error) throw new Error(`transitionReservationStatus: ${error.message}`);
+  const rows = (data ?? []) as ReservationRow[];
+  return rows.length > 0;
+}
+
+/**
  * Flip atómico exactly-once: marca confirmation_email_sent_at solo si estaba en null.
  * Devuelve la fila (para enviar el email) si este llamado ganó el flip, o null si
  * ya estaba marcada (otro proceso envió) o el code no existe.

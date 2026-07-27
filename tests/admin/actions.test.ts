@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const getReservationById = vi.fn();
-const setReservationStatus = vi.fn();
+const transitionReservationStatus = vi.fn();
 vi.mock("@/lib/reservation/reservations.server", () => ({
   getReservationById: (...a: unknown[]) => getReservationById(...a),
-  setReservationStatus: (...a: unknown[]) => setReservationStatus(...a),
+  transitionReservationStatus: (...a: unknown[]) => transitionReservationStatus(...a),
 }));
 
 const confirmEvent = vi.fn();
@@ -40,6 +40,7 @@ const ctx = { params: Promise.resolve({ id: "abc" }) };
 beforeEach(() => {
   vi.clearAllMocks();
   getAdminUser.mockResolvedValue({ email: "admin@aruma.com" });
+  transitionReservationStatus.mockResolvedValue(true);
   getReservationById.mockResolvedValue({
     id: "abc", unit_id: "tatu", calendar_event_id: "evt-1",
     payment_method: "transfer", status: "pending", code: "ARM-2026-AB12",
@@ -49,19 +50,19 @@ beforeEach(() => {
 });
 
 describe("POST /api/admin/reservations/[id]", () => {
-  it("confirm → confirmEvent + status confirmed", async () => {
+  it("confirm → confirmEvent + transicion pending→confirmed", async () => {
     const res = await POST(post("confirm"), ctx);
     expect(res.status).toBe(200);
     expect(confirmEvent).toHaveBeenCalledWith("tatu", "evt-1");
-    expect(setReservationStatus).toHaveBeenCalledWith("abc", "confirmed");
+    expect(transitionReservationStatus).toHaveBeenCalledWith("abc", "pending", "confirmed");
     expect(sendConfirmationEmailOnce).toHaveBeenCalledWith("ARM-2026-AB12");
   });
 
-  it("release → deleteEvent + status released + aviso al huésped", async () => {
+  it("release → deleteEvent + transicion pending→released + aviso al huésped", async () => {
     const res = await POST(post("release"), ctx);
     expect(res.status).toBe(200);
     expect(deleteEvent).toHaveBeenCalledWith("tatu", "evt-1");
-    expect(setReservationStatus).toHaveBeenCalledWith("abc", "released");
+    expect(transitionReservationStatus).toHaveBeenCalledWith("abc", "pending", "released");
     expect(sendReleaseEmail).toHaveBeenCalledOnce();
     expect(sendReleaseEmail.mock.calls[0][0].code).toBe("ARM-2026-AB12");
   });
@@ -69,6 +70,24 @@ describe("POST /api/admin/reservations/[id]", () => {
   it("confirm no dispara el aviso de liberación", async () => {
     await POST(post("confirm"), ctx);
     expect(sendReleaseEmail).not.toHaveBeenCalled();
+  });
+
+  it("release: transición perdida (otro click ya la hizo) → NO manda el email de liberación, sigue ok:true", async () => {
+    transitionReservationStatus.mockResolvedValue(false);
+    const res = await POST(post("release"), ctx);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+    expect(deleteEvent).toHaveBeenCalledWith("tatu", "evt-1");
+    expect(sendReleaseEmail).not.toHaveBeenCalled();
+  });
+
+  it("confirm: transición perdida (otro click ya la hizo) → NO manda la confirmación de nuevo", async () => {
+    transitionReservationStatus.mockResolvedValue(false);
+    const res = await POST(post("confirm"), ctx);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+    expect(confirmEvent).toHaveBeenCalledWith("tatu", "evt-1");
+    expect(sendConfirmationEmailOnce).not.toHaveBeenCalled();
   });
 
   it("401 si no hay admin", async () => {
