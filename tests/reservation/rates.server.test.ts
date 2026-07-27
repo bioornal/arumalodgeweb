@@ -67,4 +67,10 @@ describe("getRatesForRange", () => {
     const rates = await getRatesForRange("2026-07-02", "2026-07-05", 4);
     expect(rates.every((r) => r.available === true)).toBe(true);
   });
+
+  it("no lista la unidad de prueba: el catálogo público son 3 unidades", async () => {
+    mocked.mockResolvedValue({ disabledDates: [], source: "google-calendar" });
+    const rates = await getRatesForRange("2027-01-10", "2027-01-12", 2);
+    expect(rates.map((r) => r.unit.slug).sort()).toEqual(["amambay", "irupe", "yvyra"]);
+  });
 });

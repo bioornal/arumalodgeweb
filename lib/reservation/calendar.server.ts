@@ -7,6 +7,9 @@ const CAL_ENV_BY_UNIT: Record<UnitId, string> = {
   yvyra: "ARUMA_CAL_YVYRA",
   amambay: "ARUMA_CAL_MBERU",
   irupe: "ARUMA_CAL_TATU",
+  // Sin nombre legacy: resolveCalendarId ya deriva ARUMA_CAL_PRUEBA del slug.
+  // La entrada existe para satisfacer el Record y documentar la env var.
+  prueba: "ARUMA_CAL_PRUEBA",
 };
 
 type ServiceAccount = { client_email: string; private_key: string; token_uri: string };
@@ -32,7 +35,7 @@ function loadServiceAccount(): ServiceAccount {
   return JSON.parse(raw) as ServiceAccount;
 }
 
-function resolveCalendarId(unitId: UnitId): string {
+export function resolveCalendarId(unitId: UnitId): string {
   const primaryKey = `ARUMA_CAL_${unitId.toUpperCase()}`;
   const legacyKey = CAL_ENV_BY_UNIT[unitId];
   const id = process.env[primaryKey] || (legacyKey ? process.env[legacyKey] : undefined);

@@ -9,6 +9,13 @@ const ENV_BY_UNIT: Record<UnitId, string> = {
   yvyra: "ARUMA_ICS_YVYRA",
   amambay: "ARUMA_ICS_MBERU",
   irupe: "ARUMA_ICS_TATU",
+  // ARUMA_ICS_PRUEBA NO se configura a propósito: no entra en el presupuesto de
+  // 4KB de env vars de Netlify (4016/4096 ocupados). Sin ella getAvailabilityServer
+  // devuelve el stub fail-open — "todo disponible" —, que contra un calendario de
+  // test vacío da el mismo resultado que el feed real. El camino del dinero (el
+  // re-chequeo antes de cobrar) usa la Calendar API, no el ICS, así que no se
+  // degrada ninguna garantía.
+  prueba: "ARUMA_ICS_PRUEBA",
 };
 
 export function resolveIcsUrl(unitId: UnitId): string | undefined {

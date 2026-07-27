@@ -273,3 +273,12 @@ describe("findBookingEventByCode", () => {
     expect(found).toBeNull();
   });
 });
+
+describe("resolveCalendarId", () => {
+  it("resuelve el calendario de la unidad de prueba desde ARUMA_CAL_PRUEBA", async () => {
+    process.env.ARUMA_CAL_PRUEBA = "prueba@group.calendar.google.com";
+    const { resolveCalendarId } = await import("@/lib/reservation/calendar.server");
+    expect(resolveCalendarId("prueba")).toBe("prueba@group.calendar.google.com");
+    delete process.env.ARUMA_CAL_PRUEBA;
+  });
+});

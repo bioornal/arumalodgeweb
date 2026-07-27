@@ -83,3 +83,10 @@ describe("transferSavings", () => {
     expect(transferSavings(inverted, "irupe", 3)).toBe(0);
   });
 });
+
+describe("aislamiento del catálogo público", () => {
+  it("methodRates devuelve exactamente las 3 unidades reales", () => {
+    const rates = methodRates(SETTINGS, "card");
+    expect(Object.keys(rates.nightly).sort()).toEqual(["amambay", "irupe", "yvyra"]);
+  });
+});
