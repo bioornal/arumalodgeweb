@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { LangSwitcher } from "@/components/ui/LangSwitcher";
 import { Link as IntlLink } from "@/lib/i18n/navigation";
+import { INSTAGRAM_URL } from "@/lib/contact";
 
 // Logo oficial (Cloudinary). En el footer va monocromo en tono marfil
 // cálido (brightness-0 + invert + sepia) porque el original es verde oscuro
@@ -120,6 +121,19 @@ export function SiteFooter() {
               {tf("langTitle")}
             </div>
             <LangSwitcher variant="dark" />
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener"
+              aria-label="Instagram"
+              className="text-[#cfc8bc] no-underline transition-colors duration-[250ms] hover:text-marfil inline-block mt-6"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <rect x="2" y="2" width="20" height="20" rx="5" />
+                <circle cx="12" cy="12" r="4.2" />
+                <circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none" />
+              </svg>
+            </a>
           </div>
         </div>
 
