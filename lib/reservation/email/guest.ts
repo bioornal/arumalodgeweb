@@ -77,15 +77,22 @@ export async function sendConfirmationEmailOnce(code: string): Promise<void> {
  * una sola vez.
  */
 export async function sendReleaseEmail(row: ReservationRow): Promise<void> {
-  const locale = normLocale(row.locale);
-  const { subject, html, text } = buildReleaseEmail({
-    code: row.code,
-    unitName: row.unit_name,
-    firstName: row.first_name,
-    checkIn: row.check_in,
-    checkOut: row.check_out,
-    locale,
-    whatsappUrl: waLink(`Hola, escribo por la reserva ${row.code}`),
-  });
-  await sendEmail({ to: row.email, subject, html, text });
+  try {
+    const locale = normLocale(row.locale);
+    const { subject, html, text } = buildReleaseEmail({
+      code: row.code,
+      unitName: row.unit_name,
+      firstName: row.first_name,
+      checkIn: row.check_in,
+      checkOut: row.check_out,
+      locale,
+      whatsappUrl: waLink(`Hola, escribo por la reserva ${row.code}`),
+    });
+    await sendEmail({ to: row.email, subject, html, text });
+  } catch (err) {
+    console.error(
+      `[email] liberación falló (code ${row.code}):`,
+      err instanceof Error ? err.message : err,
+    );
+  }
 }

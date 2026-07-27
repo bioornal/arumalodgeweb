@@ -162,6 +162,7 @@ describe("POST /api/webhooks/mercadopago", () => {
     // La confirmación al huésped sí sale: deduplica por columna. Este aviso no.
     expect(sendConfirmationEmailOnce).toHaveBeenCalledWith("ARM-2026-AB12");
     expect(notifyAdminNewReservation).not.toHaveBeenCalled();
+    expect(alertAdminPaymentWithoutSlot).not.toHaveBeenCalled();
   });
 
   it("pago aprobado con fechas ocupadas → alerta crítica, sin crear evento", async () => {

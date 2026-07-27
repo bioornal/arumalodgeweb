@@ -84,4 +84,11 @@ describe("sendReleaseEmail", () => {
     await sendReleaseEmail(ROW_FULL);
     expect(markConfirmationEmailSent).not.toHaveBeenCalled();
   });
+
+  it("fail-soft: si las fechas son inválidas y el armado de la plantilla lanza, no lanza", async () => {
+    const ROW_BAD_DATES = { ...ROW_FULL, check_in: "not-a-date", check_out: "not-a-date" };
+    // @ts-expect-error fila parcial
+    await expect(sendReleaseEmail(ROW_BAD_DATES)).resolves.toBeUndefined();
+    expect(send).not.toHaveBeenCalled();
+  });
 });

@@ -82,4 +82,10 @@ describe("alertAdminPaymentWithoutSlot", () => {
     expect(html.toLowerCase()).toContain("reembols");
     expect(html.toLowerCase()).toContain("reubic");
   });
+
+  it("sin ARUMA_ADMIN_EMAIL → no envía, no lanza", async () => {
+    vi.stubEnv("ARUMA_ADMIN_EMAIL", "");
+    await expect(alertAdminPaymentWithoutSlot(ALERT)).resolves.toBeUndefined();
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
 });
