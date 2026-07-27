@@ -102,6 +102,11 @@ create table if not exists public.site_settings (
   updated_at   timestamptz not null default now()
 );
 
+-- Unidad de prueba (ver docs/superpowers/specs/2026-07-27-unidad-prueba-e2e-design.md).
+-- ALTER separado del create para que corra también sobre bases ya existentes.
+alter table public.site_settings
+  add column if not exists test_unit_enabled boolean not null default false;
+
 -- Fila inicial en el modo CERRADO: abrir el cobro es siempre una acción explícita.
 insert into public.site_settings (id) values (1) on conflict (id) do nothing;
 

@@ -10,17 +10,21 @@ export type BookingMode = "whatsapp" | "online";
 export type SiteSettings = {
   /** "whatsapp": reserva online pausada, los CTAs derivan a WhatsApp. */
   bookingMode: BookingMode;
+  /** Unidad de alojamiento de prueba habilitada (ver lib/reservation/test-unit.ts). */
+  testUnitEnabled: boolean;
 };
 
 // El default es el modo CERRADO. Si la DB no responde, si la tabla no existe,
 // si la columna trae basura: el sitio no cobra. Nunca al revés.
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   bookingMode: "whatsapp",
+  testUnitEnabled: false,
 };
 
 export type SiteSettingsRow = {
-  // Puede faltar si aún no se corrió el SQL de setup.
+  // Pueden faltar si aún no se corrió el SQL de setup.
   booking_mode?: string | null;
+  test_unit_enabled?: boolean | null;
 };
 
 export function isBookingMode(v: unknown): v is BookingMode {
@@ -32,9 +36,15 @@ export function rowToSiteSettings(row: SiteSettingsRow): SiteSettings {
     bookingMode: isBookingMode(row.booking_mode)
       ? row.booking_mode
       : DEFAULT_SITE_SETTINGS.bookingMode,
+    // Estrictamente `=== true`: un string, un null o un 1 no habilitan cobros.
+    testUnitEnabled: row.test_unit_enabled === true,
   };
 }
 
+// Solo emite booking_mode a propósito. Es lo que persiste saveSiteSettings, y
+// el upsert de Supabase toca únicamente las columnas provistas — así guardar el
+// modo de reserva no puede apagar la unidad de prueba de rebote. El toggle de
+// prueba se persiste con saveTestUnitEnabled, que hace su propio update dirigido.
 export function siteSettingsToRow(s: SiteSettings): SiteSettingsRow {
   return { booking_mode: s.bookingMode };
 }
@@ -50,5 +60,7 @@ export function parseSiteSettingsInput(
   if (!isBookingMode(mode)) {
     return { ok: false, error: "Modo de reserva inválido: esperaba 'whatsapp' u 'online'." };
   }
-  return { ok: true, value: { bookingMode: mode } };
+  // testUnitEnabled es irrelevante acá: siteSettingsToRow no lo emite, así que
+  // este valor nunca llega a la base. Se completa solo para tipar el SiteSettings.
+  return { ok: true, value: { bookingMode: mode, testUnitEnabled: false } };
 }
