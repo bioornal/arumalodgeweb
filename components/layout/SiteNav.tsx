@@ -12,6 +12,7 @@ const LOGO_URL =
 export function SiteNav() {
   const t = useTranslations("nav");
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const active = useSectionSpy();
   const pathname = usePathname();
   const isHome = pathname === "/";
@@ -25,6 +26,18 @@ export function SiteNav() {
     };
   }, [open]);
 
+  // Activa fondo sólido tras scroll (solo en home)
+  useEffect(() => {
+    if (!isHome) {
+      setScrolled(true);
+      return;
+    }
+    const onScroll = () => setScrolled(window.scrollY > 60);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isHome]);
+
   const sections: { id: string; label: string }[] = [
     { id: "marca", label: t("brand") },
     { id: "departamentos", label: t("apartments") },
@@ -32,6 +45,8 @@ export function SiteNav() {
     { id: "galeria", label: t("gallery") },
     { id: "contacto", label: t("contact") },
   ];
+
+  const transparent = !scrolled && isHome;
 
   const navLinks = (
     <>
@@ -42,7 +57,7 @@ export function SiteNav() {
             href={`#${id}`}
             data-section={id}
             onClick={() => setOpen(false)}
-            className={linkClass(id, active)}
+            className={linkClass(id, active, transparent)}
           >
             {label}
           </a>
@@ -51,7 +66,7 @@ export function SiteNav() {
             key={id}
             href={sectionHref(id)}
             onClick={() => setOpen(false)}
-            className={linkClass(id, active)}
+            className={linkClass(id, active, transparent)}
           >
             {label}
           </Link>
@@ -70,7 +85,12 @@ export function SiteNav() {
         aria-hidden="true"
       />
     <nav
-      className="fixed top-0 left-0 right-0 z-50 border-b border-[#E7E0D4] bg-marfil shadow-[0_1px_40px_-24px_rgba(29,29,29,.45)]"
+      className={[
+        "fixed top-0 left-0 right-0 z-50 border-b transition-colors duration-300",
+        scrolled
+          ? "bg-marfil border-[#E7E0D4] shadow-[0_1px_40px_-24px_rgba(29,29,29,.45)]"
+          : "bg-transparent border-transparent shadow-none",
+      ].join(" ")}
     >
       <div className="max-w-[1320px] mx-auto px-5 md:px-12 py-2 flex items-center justify-between gap-5">
         {/* LEFT — desktop nav links / mobile: hamburger */}
@@ -80,18 +100,30 @@ export function SiteNav() {
             aria-label={open ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="lg:hidden flex flex-col items-center justify-center w-8 h-8 -ml-1 text-carbon"
+            className={[
+              "lg:hidden flex flex-col items-center justify-center w-8 h-8 -ml-1 transition-colors duration-300",
+              transparent ? "text-white" : "text-carbon",
+            ].join(" ")}
           >
             <span
-              className="block w-6 h-px bg-carbon transition-transform duration-300"
+              className={[
+                "block w-6 h-px transition-[transform,background-color] duration-300",
+                transparent ? "bg-white" : "bg-carbon",
+              ].join(" ")}
               style={{ transform: open ? "translateY(4px) rotate(45deg)" : "none" }}
             />
             <span
-              className="block w-6 h-px bg-carbon transition-opacity duration-300 my-[5px]"
+              className={[
+                "block w-6 h-px transition-[opacity,background-color] duration-300 my-[5px]",
+                transparent ? "bg-white" : "bg-carbon",
+              ].join(" ")}
               style={{ opacity: open ? 0 : 1 }}
             />
             <span
-              className="block w-6 h-px bg-carbon transition-transform duration-300"
+              className={[
+                "block w-6 h-px transition-[transform,background-color] duration-300",
+                transparent ? "bg-white" : "bg-carbon",
+              ].join(" ")}
               style={{ transform: open ? "translateY(-4px) rotate(-45deg)" : "none" }}
             />
           </button>
@@ -108,7 +140,10 @@ export function SiteNav() {
             <img
               src={LOGO_URL}
               alt="Aruma Lodge"
-              className="h-14 md:h-[68px] w-auto"
+              className={[
+                "h-14 md:h-[68px] w-auto transition-[filter] duration-300",
+                !scrolled && isHome ? "brightness-0 invert" : "",
+              ].join(" ")}
             />
           </a>
         ) : (
@@ -159,11 +194,12 @@ export function SiteNav() {
   );
 }
 
-function linkClass(section: string, active: string) {
-  return [
-    "text-[15px] md:text-[13px] tracking-[.04em] no-underline transition-opacity duration-[250ms] py-3 md:py-0 md:whitespace-nowrap",
-    section === active
-      ? "text-terracota opacity-100 md:font-medium"
-      : "text-carbon opacity-[.74] hover:opacity-100",
-  ].join(" ");
+function linkClass(section: string, active: string, transparent: boolean) {
+  const base = "text-[15px] md:text-[13px] tracking-[.04em] no-underline transition-[opacity,color] duration-[250ms] py-3 md:py-0 md:whitespace-nowrap";
+  if (section === active) {
+    return `${base} text-terracota opacity-100 md:font-medium`;
+  }
+  return transparent
+    ? `${base} text-white opacity-90 hover:opacity-100`
+    : `${base} text-carbon opacity-[.74] hover:opacity-100`;
 }
