@@ -250,8 +250,8 @@ export function StickyBookingCard({
                   defaultMonth={checkIn ?? new Date()}
                   weekStartsOn={1}
                   disabled={[{ before: new Date() }, ...disabledDates]}
-                  modifiers={{ picked: checkIn ? [checkIn] : [] }}
-                  modifiersClassNames={{ picked: "rdp-aruma-end" }}
+                  modifiers={{ picked: checkIn ? [checkIn] : [], ocupado: disabledDates }}
+                  modifiersClassNames={{ picked: "rdp-aruma-end", ocupado: "rdp-aruma-ocupado" }}
                   onDayClick={pickArrival}
                 />
               </div>
@@ -270,8 +270,8 @@ export function StickyBookingCard({
                   defaultMonth={checkIn}
                   weekStartsOn={1}
                   disabled={[{ before: checkIn }, ...disabledDates]}
-                  modifiers={{ picked: checkOut ? [checkOut] : [] }}
-                  modifiersClassNames={{ picked: "rdp-aruma-end" }}
+                  modifiers={{ picked: checkOut ? [checkOut] : [], ocupado: disabledDates }}
+                  modifiersClassNames={{ picked: "rdp-aruma-end", ocupado: "rdp-aruma-ocupado" }}
                   onDayClick={pickDeparture}
                 />
               </div>

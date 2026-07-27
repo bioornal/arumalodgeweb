@@ -148,4 +148,18 @@ html[data-fx]:not([data-fx~="grano"]) [data-grain] { display: none !important; }
   opacity: 0.35 !important;
   cursor: not-allowed !important;
 }
+
+/* Noches ocupadas (Google Calendar): tachadas, para distinguirlas de los días
+   pasados, que van solo atenuados. La marca significa "reservado", no "viejo". */
+.rdp-aruma-ocupado .rdp-day_button {
+  text-decoration: line-through !important;
+  text-decoration-thickness: 1.5px !important;
+  text-decoration-color: #A04B2A !important;
+}
+
+/* Un ocupado necesita más contraste que un día pasado para que el tachado se
+   lea; los pasados se quedan en 0.35. */
+.rdp-aruma-ocupado.rdp-disabled {
+  opacity: 0.6 !important;
+}
 /* ================================================================================ */
