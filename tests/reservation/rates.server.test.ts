@@ -45,7 +45,7 @@ describe("getRatesForRange", () => {
     const yvyra = rates.find((r) => r.unit.slug === "yvyra")!;
     expect(yvyra.total).toBe(methodTotal(DEFAULT_RATE_SETTINGS, "card", "yvyra", 3));
     expect(pricePerNight("yvyra", 6)).toBe(200000);
-    expect(pricePerNight("amambay", 6)).toBe(200000);
+    expect(pricePerNight("amambay", 6)).toBe(150000);
   });
 
   it("irupe: total de lista consistente con method-pricing", async () => {
