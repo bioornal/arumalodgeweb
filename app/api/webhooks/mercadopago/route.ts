@@ -56,6 +56,30 @@ export async function POST(req: Request) {
   try {
     const existing = await findBookingEventByCode(unitId as UnitId, code);
 
+    // VENTANA CONOCIDA, no cerrada por este check (documentada a proposito,
+    // ver hallazgo C del review de rama):
+    //
+    // /api/payments cobra la tarjeta y, de forma sincrona, crea el evento de
+    // calendario y RECIEN DESPUES escribe la fila en `reservations`
+    // (insertReservation, mas abajo en ese archivo). Si Mercado Pago entrega
+    // este webhook entre el cobro y el createBookingEvent de /api/payments
+    // (antes de que exista el evento), `existing` da null, tomamos la rama
+    // "nueva" de abajo y creamos un SEGUNDO evento de calendario + un segundo
+    // aviso al dueno para el mismo pago.
+    //
+    // Se investigo si consultar `reservations` por `code` ademas del evento
+    // de calendario angostaria esta ventana: no lo hace. insertReservation
+    // corre estrictamente DESPUES de createBookingEvent en /api/payments, o
+    // sea que cualquier caso en el que ya exista la fila es un caso en el
+    // que el evento de calendario ya existia tambien, y `existing` ya lo
+    // hubiera detectado arriba. Consultar una senal que llega mas tarde no
+    // puede cubrir una ventana que la senal mas temprana ya no cubre.
+    //
+    // El cierre real requiere unicidad a nivel de base de datos que arbitre
+    // la CREACION (no solo la deteccion posterior): por ejemplo, escribir la
+    // fila de `reservations` (o un lock) ANTES de tocar el calendario en
+    // ambos call sites, apoyado en el UNIQUE de `reservations.code`. Eso es
+    // una migracion de Supabase y queda fuera de alcance aca.
     const upsertInput = {
       code,
       unitId: unitId as UnitId,
