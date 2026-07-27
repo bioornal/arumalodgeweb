@@ -1,14 +1,14 @@
 import { useTranslations } from "next-intl";
 import { format } from "date-fns";
 import type { State } from "@/lib/reservation/reducer";
-import { getUnit } from "@/lib/units";
+import { resolveUnit, checkoutSavings } from "@/lib/reservation/test-unit";
 import type { RateSettings } from "@/lib/reservation/rate-settings";
 import {
   computeNights,
   computeSubtotal,
   computeTotal,
 } from "@/lib/reservation/pricing";
-import { methodRates, transferSavings, type PaymentMethod } from "@/lib/reservation/method-pricing";
+import { methodRates, type PaymentMethod } from "@/lib/reservation/method-pricing";
 
 const money = (n: number) => "$" + new Intl.NumberFormat("es-AR").format(n);
 
@@ -21,14 +21,14 @@ interface OrderSummaryProps {
 
 export function OrderSummary({ state, settings, method = "card" }: OrderSummaryProps) {
   const t = useTranslations("reservas");
-  const unit = getUnit(state.unitId)!;
+  const unit = resolveUnit(state.unitId);
   const nights = computeNights(state.checkIn, state.checkOut);
   const rates = methodRates(settings, method);
   const nightly = rates.nightly[state.unitId];
   const cleaningFee = rates.cleaningFee;
   const subtotal = computeSubtotal(nightly, nights);
   const total = computeTotal(nightly, nights, cleaningFee);
-  const savings = transferSavings(settings, state.unitId, nights);
+  const savings = checkoutSavings(settings, state.unitId, nights);
 
   // Format date range
   const formatDate = (d: Date) => format(d, "d MMM");

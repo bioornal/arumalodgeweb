@@ -6,9 +6,8 @@ import {
   isMockMode,
   type PaymentOutcome,
 } from "@/lib/reservation/payments.server";
-import { getUnit } from "@/lib/units";
 import { computeNights } from "@/lib/reservation/pricing";
-import { methodTotal } from "@/lib/reservation/method-pricing";
+import { checkoutTotal, resolveUnit } from "@/lib/reservation/test-unit";
 import { getRateSettings } from "@/lib/reservation/rate-settings.server";
 import { isValidEmail } from "@/lib/reservation/validation";
 import { insertReservation, generateUniqueBookingCode } from "@/lib/reservation/reservations.server";
@@ -76,7 +75,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "validation" }, { status: 400 });
   }
 
-  const unit = getUnit(unitId)!;
+  const unit = resolveUnit(unitId);
   if (guests > unit.specs.guests) {
     return NextResponse.json({ error: "validation" }, { status: 400 });
   }
@@ -90,8 +89,9 @@ export async function POST(req: Request) {
 
   const nights = computeNights(new Date(checkIn), new Date(checkOut));
   const settings = await getRateSettings();
-  // Precio de lista = método tarjeta (comisión MP incluida; ver method-pricing.ts)
-  const total = methodTotal(settings, "card", unit.slug, nights);
+  // Precio de lista = método tarjeta (comisión MP incluida; ver method-pricing.ts).
+  // La unidad de prueba cortocircuita a su monto fijo (ver test-unit.ts).
+  const total = checkoutTotal(settings, "card", unit.slug, nights);
 
   // Re-chequeo en tiempo real (fail-closed)
   let available: boolean;
