@@ -9,7 +9,7 @@ export const DISTANCES: { key: DistanceKey; km: number }[] = [
 ];
 
 export const CHECK_IN = "15:00";
-export const CHECK_OUT = "11:00";
+export const CHECK_OUT = "10:00";
 export const PETS_ALLOWED = false;
 
 // Servicios mostrados (las etiquetas viven en i18n: tarifas.services.<key>).
