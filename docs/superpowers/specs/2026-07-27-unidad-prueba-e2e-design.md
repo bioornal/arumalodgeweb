@@ -18,7 +18,7 @@ de lo que pasa después.
 
 Lo que falta probar es justamente eso: que un pago aprobado produce evento de
 calendario, fila en `reservations`, email de confirmación al huésped con
-comprobante PDF adjunto, y aviso operativo al dueño.
+invitación de calendario (.ics) adjunta, y aviso operativo al dueño.
 
 ## Objetivo
 
@@ -271,11 +271,19 @@ lista `getRatesForRange`. Aunque alguien adivinara la URL exacta, solo podría
 cobrarse $2500 a sí mismo, sin bloquear disponibilidad de ninguna unidad real
 (calendario propio y separado).
 
-**Si el calendario de prueba no está compartido con la service account:**
-`createBookingEvent` tira 403, `/api/payments` responde 502 y se dispara
-`alertAdminPaymentWithoutSlot` — pero **la tarjeta ya quedó cobrada**. Es el
-mismo comportamiento que con una unidad real; hay que reembolsar a mano. El
-permiso se verifica antes de la primera corrida.
+**Si el calendario de prueba no está compartido en absoluto (o falta
+`ARUMA_CAL_PRUEBA`):** `isRangeAvailable` corre antes que el cobro y falla ahí
+mismo — `/api/payments` responde 502, **no se cobra nada**. Molesto pero
+inocuo.
+
+**Si está compartido en modo solo lectura ("Ver todos los detalles de los
+eventos") en vez de escritura:** ahí sí es plata. `isRangeAvailable` hace
+`events.list`, que sólo necesita lectura, así que pasa igual. El cobro se
+dispara. Recién después `createBookingEvent` intenta `events.insert` y tira
+403 — `/api/payments` responde 502 y se dispara `alertAdminPaymentWithoutSlot`,
+pero **la tarjeta ya quedó cobrada**. Es el mismo comportamiento que con una
+unidad real; hay que reembolsar a mano. El permiso de escritura se verifica
+antes de la primera corrida.
 
 ## Testing
 
@@ -318,7 +326,7 @@ también al bloque `site_settings` de `supabase/setup.sql`.
    **Se cobran $2500 de verdad.**
 3. Verificar en orden:
    - pantalla de confirmación con código de reserva
-   - email al huésped con el comprobante PDF adjunto
+   - email al huésped con la invitación de calendario (.ics) adjunta
    - aviso operativo en `arumalodge.iguazu@gmail.com`
    - la reserva listada en `/admin/reservas`
    - el evento en el calendario "Aruma TEST"

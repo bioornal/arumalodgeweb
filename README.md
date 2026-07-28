@@ -131,8 +131,9 @@ Los siguientes puntos están implementados como stubs funcionales en la UI pero 
 
 Unidad de alojamiento que no existe, habilitable desde `/admin/configuracion`,
 para verificar la cadena completa de una reserva pagada — cobro con tarjeta,
-evento de calendario, fila en `reservations`, email al huésped con comprobante
-PDF y aviso al dueño — sin cobrarle una estadía real a nadie.
+evento de calendario, fila en `reservations`, email al huésped con invitación
+de calendario (.ics) adjunta y aviso al dueño — sin cobrarle una estadía real
+a nadie.
 
 Cobra **$2500 fijos** (`TEST_UNIT_TOTAL` en `lib/reservation/test-unit.ts`,
 único lugar donde vive el monto). No aparece en el home, tarifas, buscador,
@@ -144,8 +145,11 @@ abrir una ventana en la que un huésped real pueda pagar una estadía real.
 
 **Requisitos:** `ARUMA_CAL_PRUEBA` en el entorno, y ese calendario compartido con
 la service account (`GOOGLE_SERVICE_ACCOUNT_JSON` → `client_email`) con permiso
-"Hacer cambios en los eventos". Sin el permiso, `createBookingEvent` tira 403 y
-la tarjeta queda cobrada sin reserva.
+**"Hacer cambios en los eventos"** — no "Ver todos los detalles de los eventos".
+Sin `ARUMA_CAL_PRUEBA` o sin compartir el calendario, `isRangeAvailable` falla
+antes de cobrar (502, sin cargo). Compartido en modo solo lectura es la
+combinación peligrosa: `isRangeAvailable` pasa, se cobra la tarjeta, y recién
+después `createBookingEvent` tira 403 — plata cobrada sin reserva.
 
 **Runbook:** ver `docs/superpowers/specs/2026-07-27-unidad-prueba-e2e-design.md`.
 
