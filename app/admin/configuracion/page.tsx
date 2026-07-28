@@ -2,6 +2,7 @@ import { getSiteSettings } from "@/lib/site-settings.server";
 import { hasBookingModeOverride } from "@/lib/booking-mode";
 import { signOut } from "../login/actions";
 import { ModeToggle } from "./ModeToggle";
+import { TestUnitToggle } from "./TestUnitToggle";
 
 export const metadata = { title: "Configuración — Panel Aruma" };
 
@@ -28,7 +29,10 @@ export default async function AdminConfiguracionPage() {
         </div>
       </div>
 
-      <ModeToggle current={settings.bookingMode} overridden={hasBookingModeOverride()} />
+      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+        <ModeToggle current={settings.bookingMode} overridden={hasBookingModeOverride()} />
+        <TestUnitToggle current={settings.testUnitEnabled} />
+      </div>
     </div>
   );
 }
