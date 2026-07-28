@@ -9,7 +9,7 @@ import { formatDateOnly } from "@/lib/reservation/booking";
 import type { RateSettings } from "@/lib/reservation/rate-settings";
 import { computeNights } from "@/lib/reservation/pricing";
 import { type PaymentMethod } from "@/lib/reservation/method-pricing";
-import { checkoutTotal } from "@/lib/reservation/test-unit";
+import { checkoutTotal, isTestUnit } from "@/lib/reservation/test-unit";
 import { StepTransferencia } from "./StepTransferencia";
 
 const MOCK = process.env.NEXT_PUBLIC_PAYMENTS_MOCK === "1";
@@ -103,8 +103,12 @@ export function StepPago({ state, settings, method, onMethodChange, onApproved, 
 
   return (
     <div>
-      <MethodTabs method={method} setMethod={onMethodChange} t={t} />
-      {method === "transfer" ? (
+      {/* La unidad de prueba está excluida de /api/reservations/transfer: ofrecer
+          la pestaña llevaría a un rechazo del servidor recién al final del paso. */}
+      {!isTestUnit(state.unitId) && (
+        <MethodTabs method={method} setMethod={onMethodChange} t={t} />
+      )}
+      {method === "transfer" && !isTestUnit(state.unitId) ? (
         <StepTransferencia state={state} settings={settings} onPending={onPending} />
       ) : (
         <>

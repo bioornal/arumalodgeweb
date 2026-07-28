@@ -4,7 +4,7 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import { routing } from "@/lib/i18n/routing";
 import { ReservaFlow } from "@/components/reservas/ReservaFlow";
 import { isWhatsAppBookingMode } from "@/lib/booking-mode";
-import { getBookingMode } from "@/lib/site-settings.server";
+import { getBookingMode, isTestUnitEnabled } from "@/lib/site-settings.server";
 import { getRateSettings } from "@/lib/reservation/rate-settings.server";
 
 export function generateStaticParams() {
@@ -39,8 +39,15 @@ export default async function ReservasPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
+  const allowTestUnit = await isTestUnitEnabled();
+
   // Reservas online pausadas: el checkout deriva a tarifas (reserva vía WhatsApp).
-  if (isWhatsAppBookingMode(await getBookingMode())) {
+  //
+  // Salvo que la unidad de prueba esté habilitada: en ese caso la página tiene
+  // que renderizar igual, porque es el único camino para correr el test con el
+  // sitio cerrado al público. Quien no traiga ?unit=prueba en la URL igual se
+  // topa con el guard de ReservaFlow, que lo manda a /tarifas.
+  if (!allowTestUnit && isWhatsAppBookingMode(await getBookingMode())) {
     redirect(`/${locale}/tarifas`);
   }
 
@@ -49,7 +56,7 @@ export default async function ReservasPage({
   return (
     <main>
       <Suspense fallback={null}>
-        <ReservaFlow settings={settings} />
+        <ReservaFlow settings={settings} allowTestUnit={allowTestUnit} />
       </Suspense>
     </main>
   );
