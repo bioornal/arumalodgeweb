@@ -127,6 +127,28 @@ Los siguientes puntos están implementados como stubs funcionales en la UI pero 
   `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publishable), `SUPABASE_SERVICE_ROLE_KEY` (secreto, sólo server),
   `NEXT_PUBLIC_ARUMA_BANK_ALIAS/CBU/HOLDER` (datos de transferencia), `ADMIN_EMAILS`.
 
+### Unidad de prueba (test end-to-end del cobro)
+
+Unidad de alojamiento que no existe, habilitable desde `/admin/configuracion`,
+para verificar la cadena completa de una reserva pagada — cobro con tarjeta,
+evento de calendario, fila en `reservations`, email al huésped con comprobante
+PDF y aviso al dueño — sin cobrarle una estadía real a nadie.
+
+Cobra **$2500 fijos** (`TEST_UNIT_TOTAL` en `lib/reservation/test-unit.ts`,
+único lugar donde vive el monto). No aparece en el home, tarifas, buscador,
+sitemap ni JSON-LD: se llega solo por el link que muestra el panel.
+
+Es la **única** unidad que se puede cobrar con el sitio en modo WhatsApp. Esa
+excepción existe para poder correr el test con el sitio cerrado al público, sin
+abrir una ventana en la que un huésped real pueda pagar una estadía real.
+
+**Requisitos:** `ARUMA_CAL_PRUEBA` en el entorno, y ese calendario compartido con
+la service account (`GOOGLE_SERVICE_ACCOUNT_JSON` → `client_email`) con permiso
+"Hacer cambios en los eventos". Sin el permiso, `createBookingEvent` tira 403 y
+la tarjeta queda cobrada sin reserva.
+
+**Runbook:** ver `docs/superpowers/specs/2026-07-27-unidad-prueba-e2e-design.md`.
+
 ### Consulta de reserva del huésped (subsistema C) — ✅ resuelto (`/mi-reserva`)
 
 - **Read-only:** el huésped ingresa **código + email** y ve el estado de su reserva
