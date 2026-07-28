@@ -51,6 +51,7 @@ vi.mock("@/lib/reservation/email/admin", () => ({
 }));
 
 import { resetRateLimits } from "@/lib/rate-limit";
+import { TEST_UNIT_TOTAL } from "@/lib/reservation/test-unit";
 import { POST } from "@/app/api/payments/route";
 
 const CARD = { token: "tok-1", paymentMethodId: "visa", installments: 1 };
@@ -244,5 +245,45 @@ describe("POST /api/payments", () => {
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ error: "bookings_paused" });
     expect(createCardPayment).not.toHaveBeenCalled();
+  });
+
+  // Invariante que esta tarea entera existe para garantizar: el flag de la
+  // unidad de prueba NUNCA abre una excepción para una unidad real. Si el
+  // guard de la línea 84 de la ruta alguna vez se invierte (por ejemplo,
+  // perdiendo la negación de isTestUnit), este test es el que tiene que
+  // volverse rojo — ver la evidencia RED/GREEN en task-5-report.md.
+  it("flag ON + modo whatsapp + unidad real → sigue en 503, no cobra", async () => {
+    const { getBookingMode, isTestUnitEnabled } = await import("@/lib/site-settings.server");
+    vi.mocked(getBookingMode).mockResolvedValueOnce("whatsapp");
+    vi.mocked(isTestUnitEnabled).mockResolvedValueOnce(true);
+
+    const res = await POST(post(VALID)); // VALID.unitId === "irupe" (unidad real)
+
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: "bookings_paused" });
+    expect(createCardPayment).not.toHaveBeenCalled();
+  });
+
+  it("flag OFF (default) + unitId 'prueba' → 400 validation", async () => {
+    const res = await POST(post({ ...VALID, unitId: "prueba" }));
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "validation" });
+    expect(createCardPayment).not.toHaveBeenCalled();
+  });
+
+  it("flag ON + modo whatsapp + unitId 'prueba' → pasa el guard y cobra TEST_UNIT_TOTAL", async () => {
+    const { getBookingMode, isTestUnitEnabled } = await import("@/lib/site-settings.server");
+    vi.mocked(getBookingMode).mockResolvedValueOnce("whatsapp");
+    vi.mocked(isTestUnitEnabled).mockResolvedValueOnce(true);
+    isRangeAvailable.mockResolvedValue(true);
+    createCardPayment.mockResolvedValue({ id: "pay-test", status: "approved" });
+    createBookingEvent.mockResolvedValue({ eventId: "evt-test" });
+
+    const res = await POST(post({ ...VALID, unitId: "prueba" }));
+
+    expect(res.status).toBe(200);
+    expect((await res.json()).status).toBe("approved");
+    expect(createCardPayment.mock.calls[0][0].amount).toBe(TEST_UNIT_TOTAL);
   });
 });

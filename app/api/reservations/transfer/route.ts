@@ -16,6 +16,12 @@ import type { UnitId } from "@/lib/reservation/reducer";
 const VALID_UNITS: UnitId[] = ["yvyra", "amambay", "irupe"];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+// A diferencia de los `isUnitId` de /api/payments y /api/availability/[unitId],
+// este NO toma un parámetro `allowTestUnit`. Es deliberado, no un olvido: la
+// unidad de prueba es solo-tarjeta (ver checkoutSavings en test-unit.ts) y no
+// tiene sentido en el flujo de transferencia, así que se la mantiene afuera
+// del todo. No "unificar" este helper con los otros sin revisar antes por qué
+// existe esta asimetría.
 function isUnitId(v: unknown): v is UnitId {
   return typeof v === "string" && (VALID_UNITS as string[]).includes(v);
 }
