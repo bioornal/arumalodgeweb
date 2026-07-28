@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 import { getAvailabilityServer } from "@/lib/reservation/availability.server";
 import type { UnitId } from "@/lib/reservation/reducer";
+import { isTestUnit } from "@/lib/reservation/test-unit";
+import { isTestUnitEnabled } from "@/lib/site-settings.server";
 
 const VALID_UNITS: UnitId[] = ["yvyra", "amambay", "irupe"];
 
-function isUnitId(v: string): v is UnitId {
+function isUnitId(v: string, allowTestUnit: boolean): v is UnitId {
+  if (isTestUnit(v)) return allowTestUnit;
   return (VALID_UNITS as string[]).includes(v);
 }
 
@@ -21,7 +24,7 @@ export async function GET(
   ctx: { params: Promise<{ unitId: string }> },
 ) {
   const { unitId } = await ctx.params;
-  if (!isUnitId(unitId)) {
+  if (!isUnitId(unitId, await isTestUnitEnabled())) {
     return NextResponse.json(STUB, { status: 400 });
   }
 

@@ -32,6 +32,34 @@ describe("parseCheckoutQuery", () => {
     expect(parseCheckoutQuery({ unit: "xxx", checkIn: "2026-07-02", checkOut: "2026-07-05", guests: "4" })).toBeNull();
     expect(parseCheckoutQuery({ checkIn: "2026-07-02", checkOut: "2026-07-05", guests: "4" })).toBeNull();
   });
+
+  const BASE = { checkIn: "2027-01-10", checkOut: "2027-01-12", guests: "2" };
+
+  it("rechaza la unidad de prueba por default (sin opts)", () => {
+    expect(parseCheckoutQuery({ ...BASE, unit: "prueba" })).toBeNull();
+  });
+
+  it("rechaza la unidad de prueba con allowTestUnit explícitamente en false", () => {
+    expect(parseCheckoutQuery({ ...BASE, unit: "prueba" }, { allowTestUnit: false })).toBeNull();
+  });
+
+  it("acepta la unidad de prueba con allowTestUnit en true", () => {
+    expect(parseCheckoutQuery({ ...BASE, unit: "prueba" }, { allowTestUnit: true })).toEqual({
+      checkIn: "2027-01-10",
+      checkOut: "2027-01-12",
+      guests: 2,
+      unitId: "prueba",
+    });
+  });
+
+  it("allowTestUnit no habilita unidades inventadas", () => {
+    expect(parseCheckoutQuery({ ...BASE, unit: "cualquiera" }, { allowTestUnit: true })).toBeNull();
+  });
+
+  it("las unidades reales siguen andando con y sin la opción", () => {
+    expect(parseCheckoutQuery({ ...BASE, unit: "irupe" })?.unitId).toBe("irupe");
+    expect(parseCheckoutQuery({ ...BASE, unit: "irupe" }, { allowTestUnit: true })?.unitId).toBe("irupe");
+  });
 });
 
 describe("builders", () => {

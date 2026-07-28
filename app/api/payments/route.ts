@@ -7,12 +7,12 @@ import {
   type PaymentOutcome,
 } from "@/lib/reservation/payments.server";
 import { computeNights } from "@/lib/reservation/pricing";
-import { checkoutTotal, resolveUnit } from "@/lib/reservation/test-unit";
+import { checkoutTotal, resolveUnit, isTestUnit } from "@/lib/reservation/test-unit";
 import { getRateSettings } from "@/lib/reservation/rate-settings.server";
 import { isValidEmail } from "@/lib/reservation/validation";
 import { insertReservation, generateUniqueBookingCode } from "@/lib/reservation/reservations.server";
 import { isWhatsAppBookingMode } from "@/lib/booking-mode";
-import { getBookingMode } from "@/lib/site-settings.server";
+import { getBookingMode, isTestUnitEnabled } from "@/lib/site-settings.server";
 import { sendConfirmationEmailOnce } from "@/lib/reservation/email/guest";
 import { notifyAdminNewReservation, alertAdminPaymentWithoutSlot } from "@/lib/reservation/email/admin";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
@@ -21,8 +21,10 @@ import type { UnitId } from "@/lib/reservation/reducer";
 const VALID_UNITS: UnitId[] = ["yvyra", "amambay", "irupe"];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-function isUnitId(v: unknown): v is UnitId {
-  return typeof v === "string" && (VALID_UNITS as string[]).includes(v);
+function isUnitId(v: unknown, allowTestUnit: boolean): v is UnitId {
+  if (typeof v !== "string") return false;
+  if (isTestUnit(v)) return allowTestUnit;
+  return (VALID_UNITS as string[]).includes(v);
 }
 
 type CardPayment = { token: string; paymentMethodId: string; issuerId?: string; installments: number; deviceId?: string };
@@ -46,11 +48,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
 
-  // Reservas online pausadas (modo WhatsApp): no se cobra.
-  // Se lee server-side: el cliente nunca decide si se puede cobrar.
-  if (isWhatsAppBookingMode(await getBookingMode())) {
-    return NextResponse.json({ error: "bookings_paused" }, { status: 503 });
-  }
+  // Se lee antes de parsear el body: decide si "prueba" es siquiera una unidad válida.
+  const testUnitOn = await isTestUnitEnabled();
 
   let body: Record<string, unknown>;
   try {
@@ -63,7 +62,7 @@ export async function POST(req: Request) {
   const locale = localeRaw === "en" || localeRaw === "pt" ? localeRaw : "es";
 
   if (
-    !isUnitId(unitId) ||
+    !isUnitId(unitId, testUnitOn) ||
     typeof checkIn !== "string" || !DATE_RE.test(checkIn) ||
     typeof checkOut !== "string" || !DATE_RE.test(checkOut) ||
     checkOut <= checkIn ||
@@ -73,6 +72,17 @@ export async function POST(req: Request) {
     typeof email !== "string" || !isValidEmail(email)
   ) {
     return NextResponse.json({ error: "validation" }, { status: 400 });
+  }
+
+  // Reservas online pausadas (modo WhatsApp): no se cobra.
+  // Se lee server-side: el cliente nunca decide si se puede cobrar.
+  //
+  // La unidad de prueba es la única excepción, y por eso existe: permite correr
+  // el test end-to-end con el sitio CERRADO al público, sin abrir una ventana en
+  // la que un huésped real pueda pagar una estadía real. isUnitId ya garantizó
+  // que "prueba" solo llega hasta acá con el flag encendido.
+  if (!isTestUnit(unitId) && isWhatsAppBookingMode(await getBookingMode())) {
+    return NextResponse.json({ error: "bookings_paused" }, { status: 503 });
   }
 
   const unit = resolveUnit(unitId);

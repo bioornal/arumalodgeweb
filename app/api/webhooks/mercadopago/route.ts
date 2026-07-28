@@ -12,8 +12,15 @@ import {
   alertAdminPaymentWithoutSlot,
 } from "@/lib/reservation/email/admin";
 import type { UnitId } from "@/lib/reservation/reducer";
+import { TEST_UNIT_ID } from "@/lib/reservation/test-unit";
 
-const VALID_UNITS: UnitId[] = ["yvyra", "amambay", "irupe"];
+// Incluye la unidad de prueba SIN consultar el flag, a propósito: Mercado Pago
+// puede entregar esta notificación minutos después del cobro, cuando el toggle
+// ya se apagó. Consultarlo mataría el segundo camino de confirmación — que es
+// justamente uno de los efectos que el test viene a verificar. No agrega
+// superficie: acá solo llegan pagos que MP ya aprobó, con metadata emitida por
+// nuestro propio servidor y firma verificada más arriba.
+const VALID_UNITS: UnitId[] = ["yvyra", "amambay", "irupe", TEST_UNIT_ID];
 
 export async function POST(req: Request) {
   let body: { type?: string; data?: { id?: string } };

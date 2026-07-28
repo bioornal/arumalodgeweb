@@ -40,6 +40,7 @@ vi.mock("@/lib/reservation/rate-settings.server", async () => {
 
 vi.mock("@/lib/site-settings.server", () => ({
   getBookingMode: vi.fn(async () => "online" as const),
+  isTestUnitEnabled: vi.fn(async () => false),
 }));
 
 const notifyAdminNewReservation = vi.fn();
