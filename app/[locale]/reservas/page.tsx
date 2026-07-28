@@ -6,6 +6,7 @@ import { ReservaFlow } from "@/components/reservas/ReservaFlow";
 import { isWhatsAppBookingMode } from "@/lib/booking-mode";
 import { getBookingMode, isTestUnitEnabled } from "@/lib/site-settings.server";
 import { getRateSettings } from "@/lib/reservation/rate-settings.server";
+import { allowsTestUnit } from "@/lib/reservation/test-unit";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -33,20 +34,24 @@ export async function generateMetadata({
 
 export default async function ReservasPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const allowTestUnit = await isTestUnitEnabled();
+  const sp = await searchParams;
+  const allowTestUnit = allowsTestUnit(sp.unit, await isTestUnitEnabled());
 
   // Reservas online pausadas: el checkout deriva a tarifas (reserva vía WhatsApp).
   //
-  // Salvo que la unidad de prueba esté habilitada: en ese caso la página tiene
-  // que renderizar igual, porque es el único camino para correr el test con el
-  // sitio cerrado al público. Quien no traiga ?unit=prueba en la URL igual se
-  // topa con el guard de ReservaFlow, que lo manda a /tarifas.
+  // Salvo que este request pida explícitamente la unidad de prueba (?unit=prueba)
+  // Y el toggle esté encendido: ese es el único camino para correr el test con el
+  // sitio cerrado al público. Cualquier otro request — incluida la unidad de
+  // prueba con el toggle apagado, o una unidad real con el toggle encendido —
+  // sigue derivando a /tarifas acá mismo.
   if (!allowTestUnit && isWhatsAppBookingMode(await getBookingMode())) {
     redirect(`/${locale}/tarifas`);
   }

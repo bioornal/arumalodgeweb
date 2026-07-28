@@ -7,6 +7,7 @@ import {
   resolveUnit,
   checkoutTotal,
   checkoutSavings,
+  allowsTestUnit,
 } from "@/lib/reservation/test-unit";
 import { methodTotal } from "@/lib/reservation/method-pricing";
 import type { RateSettings } from "@/lib/reservation/rate-settings";
@@ -79,5 +80,27 @@ describe("checkoutSavings", () => {
 
   it("para una unidad real delega en transferSavings", () => {
     expect(checkoutSavings(SETTINGS, "irupe", 3)).toBeGreaterThan(0);
+  });
+});
+
+describe("allowsTestUnit", () => {
+  it("una unidad real con el flag prendido no salta el corte", () => {
+    expect(allowsTestUnit("yvyra", true)).toBe(false);
+  });
+
+  it("la unidad de prueba con el flag prendido salta el corte", () => {
+    expect(allowsTestUnit(TEST_UNIT_ID, true)).toBe(true);
+  });
+
+  it("la unidad de prueba con el flag apagado NO salta el corte", () => {
+    expect(allowsTestUnit(TEST_UNIT_ID, false)).toBe(false);
+  });
+
+  it("sin unidad pedida, aunque el flag esté prendido, no salta el corte", () => {
+    expect(allowsTestUnit(undefined, true)).toBe(false);
+  });
+
+  it("un array (query param duplicado, ?unit=prueba&unit=yvyra) no salta el corte", () => {
+    expect(allowsTestUnit([TEST_UNIT_ID, "yvyra"], true)).toBe(false);
   });
 });

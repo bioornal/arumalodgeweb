@@ -34,6 +34,16 @@ export function isTestUnit(id: string): id is typeof TEST_UNIT_ID {
   return id === TEST_UNIT_ID;
 }
 
+/**
+ * ¿Este request puede saltear el corte de modo WhatsApp?
+ * Solo si pide explícitamente la unidad de prueba Y el toggle está encendido.
+ * El flag global NO alcanza: sin mirar la unidad pedida, prender el toggle
+ * abriría el checkout de las unidades reales a cualquiera con un deep-link.
+ */
+export function allowsTestUnit(requestedUnit: unknown, flagEnabled: boolean): boolean {
+  return flagEnabled && typeof requestedUnit === "string" && isTestUnit(requestedUnit);
+}
+
 /** La ficha de la unidad, sea del catálogo o la de prueba. */
 export function resolveUnit(id: BookableUnitId): BookableUnit {
   return isTestUnit(id) ? TEST_UNIT : getUnit(id)!;
