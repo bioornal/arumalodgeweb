@@ -5,18 +5,31 @@ import { Link, usePathname } from "@/lib/i18n/navigation";
 import { LangSwitcher } from "@/components/ui/LangSwitcher";
 import { useSectionSpy } from "@/lib/hooks/useSectionSpy";
 
-// Logo oficial alargado (Cloudinary) servido en 192px para nitidez retina
+// Logo oficial alargado (Cloudinary) servido en 256px para nitidez retina
 const LOGO_URL =
   "https://res.cloudinary.com/djtvjkcu6/image/upload/f_auto,q_auto,w_256/v1783166702/ArumaLodge/ALARGADA_vs5bwo.png";
 
 export function SiteNav() {
   const t = useTranslations("nav");
+  const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const active = useSectionSpy();
   const pathname = usePathname();
   const isHome = pathname === "/";
   const sectionHref = (id: string) => (isHome ? `#${id}` : `/#${id}`);
+  // Alto y color viven en CSS, gobernados por --nav-p y --nav-ink (ver
+  // globals.css). Acá sólo se publica el estado de respaldo por data-attribute:
+  // donde hay scroll-timeline la animación lo pisa y el cambio es continuo.
+  // `compact` es el alto; la solidez además la fuerza el drawer abierto, porque
+  // el menú necesita fondo marfil aunque la barra siga alta sobre el hero.
+  const compact = !isHome || solid;
+
+  useEffect(() => {
+    const onScroll = () => setSolid(window.scrollY > 60);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Bloquea el scroll del body cuando el drawer está abierto
   useEffect(() => {
@@ -26,17 +39,29 @@ export function SiteNav() {
     };
   }, [open]);
 
-  // Activa fondo sólido tras scroll (solo en home)
-  useEffect(() => {
-    if (!isHome) {
-      setScrolled(true);
-      return;
-    }
-    const onScroll = () => setScrolled(window.scrollY > 60);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [isHome]);
+  // Dos copias del mismo PNG cruzadas por opacidad, en lugar del
+  // `brightness-0 invert` condicional de antes: un filtro está o no está, y con
+  // --nav-ink interpolando hacía falta un estado intermedio. La copia carbón va
+  // en flujo normal y define el ancho; la marfil se apoya encima en absolute,
+  // así el ratio lo sigue poniendo el PNG y no hay medida hardcodeada.
+  const logoLockup = (
+    <span data-nav-logo className="relative inline-flex items-center">
+      <img
+        data-nav-logo-carbon
+        src={LOGO_URL}
+        alt=""
+        aria-hidden
+        className="block h-full w-auto"
+      />
+      <img
+        data-nav-logo-marfil
+        src={LOGO_URL}
+        alt=""
+        aria-hidden
+        className="absolute inset-0 h-full w-full object-contain [filter:brightness(0)_invert(1)]"
+      />
+    </span>
+  );
 
   const sections: { id: string; label: string }[] = [
     { id: "marca", label: t("brand") },
@@ -46,8 +71,6 @@ export function SiteNav() {
     { id: "contacto", label: t("contact") },
   ];
 
-  const transparent = !scrolled && isHome;
-
   const navLinks = (
     <>
       {sections.map(({ id, label }) =>
@@ -56,8 +79,10 @@ export function SiteNav() {
             key={id}
             href={`#${id}`}
             data-section={id}
+            data-nav-link
+            data-active={id === active}
             onClick={() => setOpen(false)}
-            className={linkClass(id, active, transparent)}
+            className={linkClass(id, active)}
           >
             {label}
           </a>
@@ -65,8 +90,10 @@ export function SiteNav() {
           <Link
             key={id}
             href={sectionHref(id)}
+            data-nav-link
+            data-active={id === active}
             onClick={() => setOpen(false)}
-            className={linkClass(id, active, transparent)}
+            className={linkClass(id, active)}
           >
             {label}
           </Link>
@@ -84,122 +111,107 @@ export function SiteNav() {
         onClick={() => setOpen(false)}
         aria-hidden="true"
       />
-    <nav
-      className={[
-        "fixed top-0 left-0 right-0 z-50 border-b transition-colors duration-300",
-        scrolled
-          ? "bg-marfil border-[#E7E0D4] shadow-[0_1px_40px_-24px_rgba(29,29,29,.45)]"
-          : "bg-transparent border-transparent shadow-none",
-      ].join(" ")}
-    >
-      <div className="max-w-[1320px] mx-auto px-5 md:px-12 py-2 flex items-center justify-between gap-5">
-        {/* LEFT — desktop nav links / mobile: hamburger */}
-        <div className="flex items-center gap-[30px]">
-          <button
-            type="button"
-            aria-label={open ? "Cerrar menú" : "Abrir menú"}
-            aria-expanded={open}
-            onClick={() => setOpen((v) => !v)}
-            className={[
-              "lg:hidden flex flex-col items-center justify-center w-8 h-8 -ml-1 transition-colors duration-300",
-              transparent ? "text-white" : "text-carbon",
-            ].join(" ")}
-          >
-            <span
-              className={[
-                "block w-6 h-px transition-[transform,background-color] duration-300",
-                transparent ? "bg-white" : "bg-carbon",
-              ].join(" ")}
-              style={{ transform: open ? "translateY(4px) rotate(45deg)" : "none" }}
-            />
-            <span
-              className={[
-                "block w-6 h-px transition-[opacity,background-color] duration-300 my-[5px]",
-                transparent ? "bg-white" : "bg-carbon",
-              ].join(" ")}
-              style={{ opacity: open ? 0 : 1 }}
-            />
-            <span
-              className={[
-                "block w-6 h-px transition-[transform,background-color] duration-300",
-                transparent ? "bg-white" : "bg-carbon",
-              ].join(" ")}
-              style={{ transform: open ? "translateY(-4px) rotate(-45deg)" : "none" }}
-            />
-          </button>
-          <div className="hidden lg:flex items-center gap-[30px]">{navLinks}</div>
-        </div>
-
-        {/* CENTER — logo */}
-        {isHome ? (
-          <a
-            href="#top"
-            aria-label="Aruma Lodge"
-            className="flex items-center no-underline"
-          >
-            <img
-              src={LOGO_URL}
-              alt="Aruma Lodge"
-              className={[
-                "h-14 md:h-[68px] w-auto transition-[filter] duration-300",
-                !scrolled && isHome ? "brightness-0 invert" : "",
-              ].join(" ")}
-            />
-          </a>
-        ) : (
-          <Link
-            href="/"
-            aria-label="Aruma Lodge"
-            className="flex items-center no-underline"
-          >
-            <img
-              src={LOGO_URL}
-              alt="Aruma Lodge"
-              className="h-14 md:h-[68px] w-auto"
-            />
-          </Link>
-        )}
-
-        {/* RIGHT — lang switcher + book button */}
-        <div className="flex items-center justify-end gap-[14px] md:gap-[22px]">
-          <span className="hidden sm:block">
-            <LangSwitcher variant="light" />
-          </span>
-          <Link
-            href="/reservas"
-            className="inline-flex items-center justify-center bg-terracota text-marfil text-[12.5px] uppercase tracking-[.1em] px-[18px] md:px-[22px] py-[10px] md:py-[11px] rounded-[2px] transition-[background,transform] duration-300 hover:bg-terracota-hover hover:-translate-y-px whitespace-nowrap no-underline"
-          >
-            {t("book")}
-          </Link>
-        </div>
-      </div>
-
-      {/* Mobile drawer */}
-      <div
-        className="lg:hidden overflow-hidden transition-[max-height,opacity] duration-300 ease-[cubic-bezier(.16,.84,.44,1)] bg-marfil"
-        style={{ maxHeight: open ? 420 : 0, opacity: open ? 1 : 0 }}
-        aria-hidden={!open}
+      <nav
+        data-nav
+        data-nav-compact={compact}
+        data-nav-open={open}
+        data-nav-scrub={isHome}
+        className="fixed top-0 left-0 right-0 z-50 border-b border-solid"
       >
+        {/* Ancho completo a propósito (el resto del sitio usa max-w-[1320px]):
+            además de que una barra fija que respira lee mejor, es lo que hace
+            que el logo quede en el centro del VIEWPORT y no del contenedor.
+
+            Grilla de tres pistas con las laterales iguales (1fr_auto_1fr). Con
+            flex+justify-between —lo que había antes— el hijo del medio sólo
+            queda centrado si los grupos laterales miden lo mismo, y nunca lo
+            hacen: cinco links a la izquierda contra idioma+botón a la derecha.
+            Tampoco sirve el auto_minmax(0,1fr)_auto de La Casa del Lago: eso
+            centra los LINKS, no el logo.
+
+            Grid en todos los breakpoints, no sólo en lg+: el centro es el logo
+            y el logo nunca desaparece, así que no hay riesgo de que el grupo
+            derecho caiga en la columna del medio. */}
         <div
-          className="px-5 pb-8 pt-2 flex flex-col gap-1 border-t border-[#E7E0D4]"
+          data-nav-row
+          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-[clamp(14px,2vw,32px)] px-5 md:px-10 lg:px-16"
         >
-          {navLinks}
-          <div className="mt-4 pt-4 border-t border-[#E7E0D4] flex items-center justify-between">
-            <LangSwitcher variant="light" />
+          {/* IZQUIERDA — hamburguesa (mobile) + links (lg+).
+              min-w-0 + overflow-hidden: sin eso, los links en inglés y
+              portugués empujan la pista y descentran el logo. */}
+          <div className="flex min-w-0 items-center gap-[30px] overflow-hidden">
+            <button
+              type="button"
+              data-nav-burger
+              aria-label={open ? "Cerrar menú" : "Abrir menú"}
+              aria-expanded={open}
+              onClick={() => setOpen((v) => !v)}
+              className="lg:hidden flex flex-col items-center justify-center w-8 h-8 -ml-1"
+            >
+              <span
+                className="block w-6 h-px transition-transform duration-300"
+                style={{ transform: open ? "translateY(4px) rotate(45deg)" : "none" }}
+              />
+              <span
+                className="block w-6 h-px transition-opacity duration-300 my-[5px]"
+                style={{ opacity: open ? 0 : 1 }}
+              />
+              <span
+                className="block w-6 h-px transition-transform duration-300"
+                style={{ transform: open ? "translateY(-4px) rotate(-45deg)" : "none" }}
+              />
+            </button>
+            <div className="hidden lg:flex items-center gap-[30px]">{navLinks}</div>
+          </div>
+
+          {/* CENTRO — logo */}
+          {isHome ? (
+            <a href="#top" aria-label="Aruma Lodge" className="flex items-center no-underline">
+              {logoLockup}
+            </a>
+          ) : (
+            <Link href="/" aria-label="Aruma Lodge" className="flex items-center no-underline">
+              {logoLockup}
+            </Link>
+          )}
+
+          {/* DERECHA — idioma + reservar */}
+          <div className="flex min-w-0 items-center justify-end gap-[14px] md:gap-[22px]">
+            <span className="hidden sm:block">
+              <LangSwitcher variant="pills" />
+            </span>
+            <Link
+              href="/reservas"
+              className="inline-flex items-center justify-center whitespace-nowrap rounded-[2px] bg-terracota px-[18px] py-[11px] text-[12px] font-bold uppercase tracking-[.14em] text-marfil no-underline shadow-[0_8px_24px_rgba(29,29,29,.22)] transition-[background,transform] duration-300 hover:-translate-y-px hover:bg-terracota-hover md:px-[clamp(18px,1.8vw,26px)] md:py-[13px]"
+            >
+              {t("book")}
+            </Link>
           </div>
         </div>
-      </div>
-    </nav>
+
+        {/* Mobile drawer */}
+        <div
+          className="lg:hidden overflow-hidden transition-[max-height,opacity] duration-300 ease-[cubic-bezier(.16,.84,.44,1)] bg-marfil"
+          style={{ maxHeight: open ? 420 : 0, opacity: open ? 1 : 0 }}
+          aria-hidden={!open}
+        >
+          <div className="px-5 pb-8 pt-2 flex flex-col gap-1 border-t border-[#E7E0D4]">
+            {navLinks}
+            <div className="mt-4 pt-4 border-t border-[#E7E0D4] flex items-center justify-between">
+              <LangSwitcher variant="light" />
+            </div>
+          </div>
+        </div>
+      </nav>
     </>
   );
 }
 
-function linkClass(section: string, active: string, transparent: boolean) {
-  const base = "text-[15px] md:text-[13px] tracking-[.04em] no-underline transition-[opacity,color] duration-[250ms] py-3 md:py-0 md:whitespace-nowrap";
-  if (section === active) {
-    return `${base} text-terracota opacity-100 md:font-medium`;
-  }
-  return transparent
-    ? `${base} text-white opacity-90 hover:opacity-100`
-    : `${base} text-carbon opacity-[.74] hover:opacity-100`;
+// El color ya no se decide acá: lo resuelve globals.css interpolando sobre
+// --nav-ink según data-active. Sólo queda el peso tipográfico del activo.
+function linkClass(section: string, active: string) {
+  return [
+    "text-[15px] md:text-[13px] tracking-[.04em] no-underline transition-colors duration-[250ms] py-3 md:py-0 md:whitespace-nowrap",
+    section === active ? "md:font-medium" : "",
+  ].join(" ");
 }
