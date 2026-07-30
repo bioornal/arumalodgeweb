@@ -47,8 +47,11 @@ describe("LangSwitcher — variante pills", () => {
   });
 
   it("cambia de idioma manteniendo la ruta", () => {
-    render(<LangSwitcher variant="pills" />);
-    fireEvent.click(screen.getByText("pt"));
+    const { container } = render(<LangSwitcher variant="pills" />);
+    const pt = [...container.querySelectorAll("[data-nav-pill]")].find(
+      (b) => b.textContent?.trim() === "pt",
+    )!;
+    fireEvent.click(pt);
     expect(mocks.replace).toHaveBeenCalledWith("/tarifas", { locale: "pt" });
   });
 });
