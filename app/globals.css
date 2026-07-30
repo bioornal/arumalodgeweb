@@ -56,6 +56,114 @@ html[data-fx]:not([data-fx~="css"]) *::after {
 }
 html[data-fx]:not([data-fx~="grano"]) [data-grain] { display: none !important; }
 
+/* ==================== Nav: shrink + solidificado por scroll ====================
+   Dos propiedades registradas —y por lo tanto interpolables— gobiernan toda la
+   barra:
+     --nav-p    progreso del encogido (104→76px en desktop, 80→64 en mobile)
+     --nav-ink  cuánto de "barra sólida" (fondo marfil, tinta oscura, logo carbón)
+
+   Van separadas porque son estados distintos: abrir el drawer arriba de todo
+   necesita barra ALTA pero SÓLIDA (si no, el menú queda ilegible sobre la foto
+   del hero).
+
+   El valor base lo pone React por data-attribute; la animación de scroll lo
+   pisa (origen animación > declaración normal). Si no hay scroll-timeline, si
+   el usuario pide reduced-motion o si ?sinfx=1 mata las animaciones, sobrevive
+   el valor por data-attribute y la nav vuelve al salto en dos estados. Se
+   degrada sola, sin detección por JS ni riesgo de hydration mismatch. */
+@property --nav-p { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --nav-ink { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+@keyframes nav-scrub {
+  from { --nav-p: 0; --nav-ink: 0; }
+  to   { --nav-p: 1; --nav-ink: 1; }
+}
+
+[data-nav] {
+  --nav-p: 0;
+  --nav-ink: 0;
+  /* El salto de respaldo. Alcanza con animar las dos variables: todo lo que
+     deriva de ellas interpola solo. */
+  transition: --nav-p 300ms ease, --nav-ink 300ms ease;
+}
+[data-nav][data-nav-compact="true"] { --nav-p: 1; --nav-ink: 1; }
+/* !important a propósito: con el drawer abierto la barra tiene que estar
+   sólida sí o sí, y esto debe ganarle también a la animación de scroll. */
+[data-nav][data-nav-open="true"] { --nav-ink: 1 !important; }
+
+/* El scrub continuo sólo existe en Home: en las internas la barra ya nace
+   compacta y no hay hero contra el cual destacarse. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-nav][data-nav-scrub="true"] {
+      animation: nav-scrub linear both;
+      animation-timeline: scroll(root);
+      animation-range: 40px 200px;
+    }
+  }
+}
+
+/* --- Superficie de la barra --- */
+[data-nav] {
+  background-color: rgb(248 245 240 / calc(var(--nav-ink) * 0.94));
+  border-bottom-color: rgb(29 29 29 / calc(var(--nav-ink) * 0.08));
+  box-shadow: 0 12px 34px rgb(29 29 29 / calc(var(--nav-ink) * 0.07));
+  -webkit-backdrop-filter: blur(calc(var(--nav-ink) * 14px));
+  backdrop-filter: blur(calc(var(--nav-ink) * 14px));
+}
+
+/* --- Alto de la fila y del logo (el shrink propiamente dicho) --- */
+[data-nav-row] {
+  --h-alta: 80px;
+  --h-baja: 64px;
+  height: calc(var(--h-alta) + (var(--h-baja) - var(--h-alta)) * var(--nav-p));
+}
+[data-nav-logo] {
+  --h-alta: 52px;
+  --h-baja: 40px;
+  height: calc(var(--h-alta) + (var(--h-baja) - var(--h-alta)) * var(--nav-p));
+}
+@media (min-width: 768px) {
+  [data-nav-row] { --h-alta: 104px; --h-baja: 76px; }
+  [data-nav-logo] { --h-alta: 68px; --h-baja: 50px; }
+}
+
+/* --- Tinta: marfil sobre la foto → paleta normal sobre el marfil ---
+   Aruma no tiene lago ni atardecer: el activo y el hover van ambos a
+   terracota, que es el color firma. */
+[data-nav-link][data-active="true"] {
+  color: color-mix(in oklab, var(--color-marfil), var(--color-terracota) calc(var(--nav-ink) * 100%));
+}
+[data-nav-link][data-active="false"] {
+  color: color-mix(in oklab, rgb(248 245 240 / .9), rgb(29 29 29 / .82) calc(var(--nav-ink) * 100%));
+}
+[data-nav-link]:hover { color: var(--color-terracota); }
+[data-nav-burger] span {
+  background-color: color-mix(in oklab, var(--color-marfil), var(--color-carbon) calc(var(--nav-ink) * 100%));
+}
+
+/* Píldoras de idioma del nav: mismo criterio que los links — el color sale de
+   interpolar sobre --nav-ink, no de una clase por estado. */
+[data-nav-pills] {
+  border-color: color-mix(in oklab, rgb(248 245 240 / .26), rgb(29 29 29 / .16) calc(var(--nav-ink) * 100%));
+}
+[data-nav-pill][data-active="true"] {
+  color: color-mix(in oklab, var(--color-marfil), var(--color-carbon) calc(var(--nav-ink) * 100%));
+  background-color: color-mix(in oklab, rgb(248 245 240 / .16), rgb(29 29 29 / .09) calc(var(--nav-ink) * 100%));
+}
+[data-nav-pill][data-active="false"] {
+  color: color-mix(in oklab, rgb(248 245 240 / .62), var(--color-muted) calc(var(--nav-ink) * 100%));
+}
+[data-nav-pill][data-active="false"]:hover {
+  color: color-mix(in oklab, var(--color-marfil), var(--color-carbon) calc(var(--nav-ink) * 100%));
+}
+
+/* Crossfade del logo: dos copias del mismo PNG cruzadas por opacidad. El
+   brightness-0 invert de antes no tiene estado intermedio, así que no servía
+   con --nav-ink interpolando. Mismo src → una sola descarga. */
+[data-nav-logo-carbon] { opacity: var(--nav-ink); }
+[data-nav-logo-marfil] { opacity: calc(1 - var(--nav-ink)); }
+
 /* ======================== react-day-picker overrides (v10) ======================== */
 /* Month caption label: display font, carbon, prominent */
 .rdp-month_caption {
