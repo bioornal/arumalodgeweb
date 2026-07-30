@@ -78,9 +78,9 @@ export function Hero() {
           <h1
             className="font-display font-normal leading-[1.0] text-marfil tracking-[-0.01em]"
             style={{
-              fontSize: "clamp(42px,8vw,112px)",
-              margin: "18px 0 0",
-              maxWidth: "14ch",
+              fontSize: "clamp(34px,6vw,84px)",
+              margin: "16px 0 0",
+              maxWidth: "16ch",
             }}
           >
             {t("title")}

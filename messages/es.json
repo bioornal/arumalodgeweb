@@ -9,8 +9,8 @@
   },
   "hero": {
     "kicker": "Puerto Iguazú · Misiones",
-    "title": "Refugio de autor en pleno centro",
-    "subtitle": "Tres departamentos pensados al detalle, a minutos de las Cataratas."
+    "title": "Refugio de autor a minutos de las Cataratas",
+    "subtitle": "Departamentos de autor, pensados hasta el último detalle."
   },
   "bookingBar": {
     "arrival": "Llegada",
@@ -79,7 +79,7 @@
   "manifiesto": {
     "kicker": "La marca",
     "title": "La selva se visita. Acá se descansa.",
-    "body": "Aruma son tres departamentos de autor, pensados al detalle como se piensa una casa. Después de un día de selva y Cataratas, volvés a la piscina, al jacuzzi, a un baño en suite: confort, calma y diseño en pleno centro de Puerto Iguazú.",
+    "body": "Aruma son tres departamentos de autor, pensados al detalle como se piensa una casa. Después de un día de selva y Cataratas, volvés a la piscina, al jacuzzi, a un baño en suite: confort, calma y diseño en un barrio tranquilo y bien comunicado de Puerto Iguazú.",
     "link": "Conocer la filosofía →"
   },
   "units": {
@@ -189,7 +189,7 @@
     "whatsappSub": "Escribinos por WhatsApp",
     "whereTitle": "Dónde estamos",
     "address": "Santa María del Iguazú esq. Obispo Angelelli — Puerto Iguazú, Misiones, Argentina",
-    "addressNote": "En pleno centro de Puerto Iguazú, a minutos de las Cataratas y a un paso de todo.",
+    "addressNote": "En un barrio tranquilo y bien comunicado de Puerto Iguazú, a minutos de las Cataratas y a un paso de todo.",
     "directTitle": "Directo",
     "checkInOut": "Check-in 15 h · Check-out 10 h",
     "mapCta": "Cómo llegar →",
@@ -205,7 +205,7 @@
     }
   },
   "footer": {
-    "tagline": "Departamentos de autor en el centro de Puerto Iguazú, Misiones, Argentina.",
+    "tagline": "Departamentos de autor bien ubicados en Puerto Iguazú, Misiones, Argentina.",
     "exploreTitle": "Explorar",
     "contactTitle": "Contacto",
     "langTitle": "Idioma",
@@ -220,12 +220,12 @@
     "specGuests": "Huéspedes",
     "specBedroom": "Dormitorio",
     "specArea": "Superficie",
-    "subtitle": "Diseño, confort y equipamiento de primera, en pleno centro de Iguazú.",
+    "subtitle": "Diseño, confort y equipamiento de primera, en un barrio tranquilo y bien comunicado de Iguazú.",
     "spaceTitle": "El espacio",
     "spaceBody": {
-      "yvyra": "Un dúplex pensado para grupos y familias: 3 habitaciones (2 con cama matrimonial y una con 3 camas individuales) y un sofá en la sala de estar, hasta 8 huéspedes. 3 baños, cocina equipada, sala comedor y dormitorios en planta alta. Con estacionamiento gratuito en el predio y acceso a la piscina con jacuzzi hidromasaje, en pleno centro de Puerto Iguazú y a minutos de las Cataratas.",
-      "mberu": "Un departamento luminoso en planta alta: 2 dormitorios, 2 baños (uno en suite), cocina equipada, living y comedor, y un balcón con vista a la pileta. Con acceso a la piscina, en pleno centro de Puerto Iguazú y a minutos de las Cataratas.",
-      "tatu": "Una cabaña con todo lo necesario: dos habitaciones, baño completo, cocina equipada completa y lavadero con lavarropas. Con acceso a la piscina, en pleno centro de Puerto Iguazú y a minutos de las Cataratas."
+      "yvyra": "Un dúplex pensado para grupos y familias: 3 habitaciones (2 con cama matrimonial y una con 3 camas individuales) y un sofá en la sala de estar, hasta 8 huéspedes. 3 baños, cocina equipada, sala comedor y dormitorios en planta alta. Con estacionamiento gratuito en el predio y acceso a la piscina con jacuzzi hidromasaje, bien ubicado en Puerto Iguazú y a minutos de las Cataratas.",
+      "mberu": "Un departamento luminoso en planta alta: 2 dormitorios, 2 baños (uno en suite), cocina equipada, living y comedor, y un balcón con vista a la pileta. Con acceso a la piscina, bien ubicado en Puerto Iguazú y a minutos de las Cataratas.",
+      "tatu": "Una cabaña con todo lo necesario: dos habitaciones, baño completo, cocina equipada completa y lavadero con lavarropas. Con acceso a la piscina, bien ubicado en Puerto Iguazú y a minutos de las Cataratas."
     },
     "featuresTitle": "Características",
     "featCapacity": "Capacidad",
@@ -255,7 +255,7 @@
   },
   "meta": {
     "title": "Aruma Lodge — Departamentos de autor en Puerto Iguazú",
-    "description": "Departamentos de autor en el centro de Puerto Iguazú: piscina, jacuzzi, baños en suite y equipamiento de primera. A minutos de las Cataratas. Reserva directa."
+    "description": "Departamentos de autor en Puerto Iguazú: piscina, jacuzzi, baños en suite y equipamiento de primera. Bien ubicados en un barrio tranquilo y bien comunicado, a minutos de las Cataratas. Reserva directa."
   },
   "reservas": {
     "backToSite": "← Volver al sitio",

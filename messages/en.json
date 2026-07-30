@@ -9,8 +9,8 @@
   },
   "hero": {
     "kicker": "Puerto Iguazú · Misiones",
-    "title": "A signature refuge downtown",
-    "subtitle": "Three thoughtfully designed apartments, minutes from the Falls."
+    "title": "A signature refuge minutes from the Falls",
+    "subtitle": "Signature apartments, considered to the last detail."
   },
   "bookingBar": {
     "arrival": "Check-in",
@@ -79,7 +79,7 @@
   "manifiesto": {
     "kicker": "The brand",
     "title": "The jungle to explore. Here to rest.",
-    "body": "Aruma is three designer apartments, considered down to the last detail — the way you'd think through a home. After a day of jungle and Falls, you come back to the pool, the jacuzzi, an en-suite bath: comfort, calm and design in the heart of Puerto Iguazú.",
+    "body": "Aruma is three designer apartments, considered down to the last detail — the way you'd think through a home. After a day of jungle and Falls, you come back to the pool, the jacuzzi, an en-suite bath: comfort, calm and design in a quiet, well-connected neighborhood of Puerto Iguazú.",
     "link": "Discover the philosophy →"
   },
   "units": {
@@ -189,7 +189,7 @@
     "whatsappSub": "Message us on WhatsApp",
     "whereTitle": "Where we are",
     "address": "Santa María del Iguazú esq. Obispo Angelelli — Puerto Iguazú, Misiones, Argentina",
-    "addressNote": "Right in downtown Puerto Iguazú, minutes from the Falls and steps from everything.",
+    "addressNote": "In a quiet, well-connected neighborhood of Puerto Iguazú, minutes from the Falls and steps from everything.",
     "directTitle": "Direct",
     "checkInOut": "Check-in 3 pm · Check-out 10 am",
     "mapCta": "Get directions →",
@@ -205,7 +205,7 @@
     }
   },
   "footer": {
-    "tagline": "Signature apartments in the heart of Puerto Iguazú, Misiones, Argentina.",
+    "tagline": "Signature apartments, well placed in Puerto Iguazú, Misiones, Argentina.",
     "exploreTitle": "Explore",
     "contactTitle": "Contact",
     "langTitle": "Language",
@@ -220,12 +220,12 @@
     "specGuests": "Guests",
     "specBedroom": "Bedroom",
     "specArea": "Area",
-    "subtitle": "Design, comfort and first-class amenities, in the heart of Iguazú.",
+    "subtitle": "Design, comfort and first-class amenities, in a quiet, well-connected neighborhood of Iguazú.",
     "spaceTitle": "The space",
     "spaceBody": {
-      "yvyra": "A duplex designed for groups and families: 3 bedrooms (2 with a double bed and one with 3 single beds) plus a sofa in the living room, for up to 8 guests. 3 bathrooms, equipped kitchen, dining room and bedrooms on the upper floor. With free on-site parking and access to the pool with hydromassage jacuzzi, in the heart of Puerto Iguazú and minutes from the Falls.",
-      "mberu": "A bright upper-floor apartment: 2 bedrooms, 2 bathrooms (one en-suite), an equipped kitchen, living and dining rooms, and a balcony overlooking the pool. With pool access, in the heart of Puerto Iguazú and minutes from the Falls.",
-      "tatu": "A cabin with everything you need: two bedrooms, a full bathroom, a fully equipped kitchen and a laundry room with washer. With pool access, in the heart of Puerto Iguazú and minutes from the Falls."
+      "yvyra": "A duplex designed for groups and families: 3 bedrooms (2 with a double bed and one with 3 single beds) plus a sofa in the living room, for up to 8 guests. 3 bathrooms, equipped kitchen, dining room and bedrooms on the upper floor. With free on-site parking and access to the pool with hydromassage jacuzzi, well placed in Puerto Iguazú and minutes from the Falls.",
+      "mberu": "A bright upper-floor apartment: 2 bedrooms, 2 bathrooms (one en-suite), an equipped kitchen, living and dining rooms, and a balcony overlooking the pool. With pool access, well placed in Puerto Iguazú and minutes from the Falls.",
+      "tatu": "A cabin with everything you need: two bedrooms, a full bathroom, a fully equipped kitchen and a laundry room with washer. With pool access, well placed in Puerto Iguazú and minutes from the Falls."
     },
     "featuresTitle": "Features",
     "featCapacity": "Capacity",
@@ -255,7 +255,7 @@
   },
   "meta": {
     "title": "Aruma Lodge — Signature apartments in Puerto Iguazú",
-    "description": "Signature apartments in the heart of Puerto Iguazú: pool, jacuzzi, en-suite bathrooms and first-class amenities. Minutes from the Falls. Direct booking."
+    "description": "Signature apartments in Puerto Iguazú: pool, jacuzzi, en-suite bathrooms and first-class amenities. Well placed in a quiet, well-connected neighborhood, minutes from the Falls. Direct booking."
   },
   "reservas": {
     "backToSite": "← Back to site",

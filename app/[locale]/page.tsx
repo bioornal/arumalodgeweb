@@ -19,7 +19,7 @@ const LODGING_JSONLD = {
   "@type": "LodgingBusiness",
   name: "Aruma Lodge",
   description:
-    "Departamentos turísticos de autor en el corazón de Iguazú, Misiones. Reserva directa, confirmación automática.",
+    "Departamentos turísticos de autor en Puerto Iguazú, Misiones. Bien ubicados en un barrio tranquilo y bien comunicado. Reserva directa, confirmación automática.",
   address: {
     "@type": "PostalAddress",
     streetAddress: "Santa María del Iguazú esq. Obispo Angelelli",
