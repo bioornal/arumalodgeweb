@@ -223,6 +223,14 @@ export function SiteNav() {
           className="lg:hidden overflow-hidden transition-[max-height,opacity] duration-300 ease-[cubic-bezier(.16,.84,.44,1)] bg-marfil"
           style={{ maxHeight: open ? 420 : 0, opacity: open ? 1 : 0 }}
           aria-hidden={!open}
+          // Cerrado, el drawer sigue siendo `display:block` (lo colapsa
+          // max-height, no display), así que sus 5 links seguían recibiendo
+          // foco: tabular desde el burger caía en enlaces invisibles, y encima
+          // dentro de un subárbol aria-hidden — combinación que la spec
+          // prohíbe. `inert` los saca del tab order y del árbol de
+          // accesibilidad sin tocar la animación. En lg+ no hacía falta porque
+          // ahí `lg:hidden` sí aplica display:none.
+          inert={!open}
         >
           <div className="px-5 pb-8 pt-2 flex flex-col gap-1 border-t border-[#E7E0D4]">
             {navLinks}
