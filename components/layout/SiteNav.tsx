@@ -138,13 +138,15 @@ export function SiteNav() {
         <div
           data-nav-row
           // El padding baja justo en lg no por parche sino porque ahí es
-          // donde los cinco links dejan de estar ocultos y empiezan a
-          // competir por la pista lateral: lg:px-[clamp(24px,calc(9.6vw-74px),64px)]
-          // arranca en 24.3px a 1024px —el valor ya probado para que entre el
-          // español, el peor caso— y de ahí rampea sin saltos hasta el techo
-          // de 64px a 1440px, en vez de volver a subir de golpe en xl como
-          // antes. Por debajo de lg, px-5/md:px-10 quedan igual que siempre.
-          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-[clamp(14px,2vw,32px)] px-5 md:px-10 lg:px-[clamp(24px,calc(9.6vw-74px),64px)]"
+          // donde los cinco links dejan de estar ocultos y empiezan a competir
+          // por la pista lateral. La rampa arranca en ~16px a 1024px y sube sin
+          // saltos hasta el techo de 64px a 1440px, en vez de volver a subir de
+          // golpe en xl como antes. El arranque es bajo a propósito: cada píxel
+          // de padding acá cuesta un píxel de margen antes de que se recorte el
+          // último link, y el peor caso (Home en español, con la barra alta y
+          // el logo ancho) deja 11.5px medidos a 1024px. Por debajo de lg,
+          // px-5/md:px-10 quedan igual que siempre.
+          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-[clamp(14px,2vw,32px)] px-5 md:px-10 lg:px-[clamp(16px,calc(11.54vw-102px),64px)]"
         >
           {/* IZQUIERDA — hamburguesa (mobile) + links (lg+).
               min-w-0 + overflow-clip: sin eso, los links en inglés y

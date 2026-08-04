@@ -90,7 +90,7 @@ describe("SiteNav — layout con el logo al centro", () => {
     const fila = container.querySelector("[data-nav-row]") as HTMLElement;
     // El padding es px-5/md:px-10 fijos hasta lg, y de ahí un clamp fluido
     // que rampea a 64px — ver comentario junto a data-nav-row.
-    expect(fila.className).toContain("lg:px-[clamp(24px,calc(9.6vw-74px),64px)]");
+    expect(fila.className).toContain("lg:px-[clamp(16px,calc(11.54vw-102px),64px)]");
     expect(fila.className).not.toContain("max-w-[1320px]");
   });
 
