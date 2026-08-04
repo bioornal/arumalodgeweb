@@ -51,6 +51,8 @@ export function SiteNav() {
         src={LOGO_URL}
         alt=""
         aria-hidden
+        width={256}
+        height={195}
         className="block h-full w-auto"
       />
       <img
@@ -58,6 +60,8 @@ export function SiteNav() {
         src={LOGO_URL}
         alt=""
         aria-hidden
+        width={256}
+        height={195}
         className="absolute inset-0 h-full w-full object-contain [filter:brightness(0)_invert(1)]"
       />
     </span>
@@ -78,7 +82,6 @@ export function SiteNav() {
           <a
             key={id}
             href={`#${id}`}
-            data-section={id}
             data-nav-link
             data-active={id === active}
             onClick={() => setOpen(false)}
@@ -134,16 +137,27 @@ export function SiteNav() {
             derecho caiga en la columna del medio. */}
         <div
           data-nav-row
-          // Padding más angosto en lg: entre 1024px y ~1186px los 5 links no
-          // entraban en la pista 1fr fija (el logo centrado obliga a que las
-          // dos pistas laterales midan lo mismo) y "Contacto" se recortaba a
-          // mitad de palabra. Se libera espacio acá y se restituye en xl.
-          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-[clamp(14px,2vw,32px)] px-5 md:px-10 lg:px-6 xl:px-16"
+          // Padding fluido en vez de pasos por breakpoint: los pasos anteriores
+          // (px-5/md:px-10/lg:px-6/xl:px-16) no eran monótonos —bajaban de 40px
+          // a 24px entre md y lg antes de volver a subir— porque lg:px-6 era un
+          // parche puntual para que "Contacto" no se recortara entre 1024 y
+          // ~1186px. clamp(20px,2vw,64px) es monótono por construcción y en
+          // 1024px da ~20.5px —menos que los 24px que reemplaza, con más aire
+          // para los links— sin tocar nada por debajo de los ~1000px (donde
+          // 2vw < 20px, el piso del clamp gana y queda igual al px-5 de antes).
+          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-[clamp(14px,2vw,32px)] px-[clamp(20px,2vw,64px)]"
         >
           {/* IZQUIERDA — hamburguesa (mobile) + links (lg+).
-              min-w-0 + overflow-hidden: sin eso, los links en inglés y
-              portugués empujan la pista y descentran el logo. */}
-          <div className="flex min-w-0 items-center gap-[30px] overflow-hidden">
+              min-w-0 + overflow-clip: sin eso, los links en inglés y
+              portugués empujan la pista y descentran el logo. `clip` en vez de
+              `hidden` a propósito (mismo criterio que el guard de scroll
+              horizontal en globals.css): `hidden` convierte la pista en
+              contenedor de scroll, y si algún día los links no entran (fuente
+              mínima más grande, zoom de sólo texto, un label más largo) tabular
+              hasta un link tapado scrollea ESE contenedor para revelarlo,
+              corriendo toda la fila de links y sin forma de volver. `clip`
+              recorta igual mas no crea contenedor de scroll. */}
+          <div className="flex min-w-0 items-center gap-[30px] overflow-clip">
             <button
               type="button"
               data-nav-burger
@@ -182,7 +196,14 @@ export function SiteNav() {
             </Link>
           )}
 
-          {/* DERECHA — idioma + reservar */}
+          {/* DERECHA — idioma + reservar.
+              Esta pista, no la izquierda, es la más ajustada de las dos: el
+              punto más apretado de todo el rango es 640px, donde `sm:` prende
+              las píldoras de idioma pero `md:px-10` todavía no entró — cada
+              pista `1fr` mide ~252px y el grupo derecho (píldoras ~130px +
+              gap 14px + CTA ~115px) necesita ~259px. Entra, pero con margen
+              fino, y como acá no hay clipping, si algún día no entra falla
+              solapando el logo en vez de recortar texto. */}
           <div className="flex min-w-0 items-center justify-end gap-[14px] md:gap-[22px]">
             <span className="hidden sm:block">
               <LangSwitcher variant="pills" />
@@ -218,7 +239,7 @@ export function SiteNav() {
 // --nav-ink según data-active. Sólo queda el peso tipográfico del activo.
 function linkClass(section: string, active: string) {
   return [
-    "text-[15px] md:text-[13px] tracking-[.04em] no-underline transition-colors duration-[250ms] py-3 md:py-0 md:whitespace-nowrap",
+    "text-[15px] md:text-[13px] tracking-[.04em] no-underline py-3 md:py-0 md:whitespace-nowrap",
     section === active ? "md:font-medium" : "",
   ].join(" ");
 }

@@ -19,6 +19,8 @@ export function LangSwitcher({
     return (
       <div
         data-nav-pills
+        role="group"
+        aria-label="Cambiar idioma"
         className="flex items-center gap-[2px] rounded-full border border-solid p-[4px]"
       >
         {LOCALES.map((l) => (
@@ -27,8 +29,9 @@ export function LangSwitcher({
             type="button"
             data-nav-pill
             data-active={l === locale}
+            aria-current={l === locale ? "true" : undefined}
             onClick={() => router.replace(pathname, { locale: l })}
-            className="cursor-pointer rounded-full px-[11px] py-[6px] text-[11.5px] uppercase tracking-[0.1em] transition-[background-color,color] duration-200 data-[active=false]:font-semibold data-[active=true]:font-bold"
+            className="cursor-pointer rounded-full px-[11px] py-[6px] text-[11.5px] uppercase tracking-[0.1em] data-[active=false]:font-semibold data-[active=true]:font-bold"
           >
             {l}
           </button>

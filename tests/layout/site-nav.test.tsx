@@ -58,6 +58,10 @@ describe("SiteNav — estado publicado por data-attribute", () => {
     const nav = container.querySelector("[data-nav]")!;
     expect(nav.getAttribute("data-nav-compact")).toBe("true");
     expect(nav.getAttribute("data-nav-scrub")).toBe("false");
+    // En una interna los links de sección apuntan a "/#seccion", no "#seccion":
+    // sin el "/" navegarían dentro de /tarifas en vez de volver a Home.
+    const primerLink = container.querySelector("[data-nav-link]")!;
+    expect(primerLink.getAttribute("href")).toBe("/#marca");
   });
 
   it("abrir el drawer publica data-nav-open sin volver compacta la barra", () => {
@@ -84,9 +88,9 @@ describe("SiteNav — layout con el logo al centro", () => {
   it("la fila ocupa el ancho completo, sin contenedor de 1320px", () => {
     const { container } = render(<SiteNav />);
     const fila = container.querySelector("[data-nav-row]") as HTMLElement;
-    // El padding se achica en lg (para que entren los 5 links en la pista
-    // fija) y se restituye recién en xl — ver comentario junto a data-nav-row.
-    expect(fila.className).toContain("xl:px-16");
+    // El padding ya no es un paso por breakpoint (xl:px-16 no existe más):
+    // es un solo clamp fluido — ver comentario junto a data-nav-row.
+    expect(fila.className).toContain("px-[clamp(20px,2vw,64px)]");
     expect(fila.className).not.toContain("max-w-[1320px]");
   });
 
@@ -183,6 +187,17 @@ describe("SiteNav — la tinta la decide el CSS, no React", () => {
 
   it("usa las píldoras de idioma en la barra y el switcher claro en el drawer", () => {
     const { container } = render(<SiteNav />);
-    expect(container.querySelector("[data-nav-pills]")).not.toBeNull();
+    const nav = container.querySelector("[data-nav]") as HTMLElement;
+    const fila = nav.querySelector("[data-nav-row]") as HTMLElement;
+    // Las píldoras van en la fila fija ([data-nav-row]), no en cualquier
+    // parte: si el orden [row, drawer] se invirtiera este assert lo detecta.
+    expect(fila.querySelector("[data-nav-pills]")).not.toBeNull();
+    // El drawer es el otro hijo directo de <nav>. Usa el switcher "light",
+    // que se distingue de "pills" porque separa los idiomas con "·" en vez
+    // de agruparlos en un pill de fondo — sin este assert, un swap de las
+    // dos variantes seguiría dejando pasar el test.
+    const drawer = nav.children[1] as HTMLElement;
+    expect(drawer.querySelector("[data-nav-pills]")).toBeNull();
+    expect(drawer.textContent).toContain("·");
   });
 });
