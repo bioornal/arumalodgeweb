@@ -78,6 +78,7 @@ describe("SiteNav — layout con el logo al centro", () => {
     // Grid en todos los breakpoints: el centro (el logo) siempre existe.
     expect(fila.className).not.toContain("justify-between");
     expect(fila.className).not.toContain("lg:grid-cols");
+    expect(fila.className).not.toMatch(/:grid-cols/);
   });
 
   it("la fila ocupa el ancho completo, sin contenedor de 1320px", () => {
@@ -97,7 +98,16 @@ describe("SiteNav — layout con el logo al centro", () => {
   it("el alto no sale de padding vertical: lo pone el CSS sobre la fila", () => {
     const { container } = render(<SiteNav />);
     const fila = container.querySelector("[data-nav-row]") as HTMLElement;
-    expect(fila.className).not.toMatch(/(^|\s)py-/);
+    // El prefijo de un breakpoint es ":" (ej. "md:py-4"), no un espacio: sin el
+    // "|:" en la alternativa, un py- responsive se cuela por debajo de la guarda.
+    expect(fila.className).not.toMatch(/(^|\s|:)py-/);
+  });
+
+  it("el CTA conserva el radio de botón de Aruma, no la píldora del sitio hermano", () => {
+    const { container } = render(<SiteNav />);
+    const cta = container.querySelector('a[href="/reservas"]') as HTMLElement;
+    expect(cta.className).toContain("rounded-[2px]");
+    expect(cta.className).not.toContain("rounded-full");
   });
 });
 
@@ -121,7 +131,11 @@ describe("SiteNav — crossfade del logo", () => {
   it("el nombre accesible lo da el enlace, no los img decorativos", () => {
     const { container } = render(<SiteNav />);
     expect(screen.getByLabelText("Aruma Lodge")).toBeInTheDocument();
-    for (const img of container.querySelectorAll("[data-nav-logo] img")) {
+    const imgs = container.querySelectorAll("[data-nav-logo] img");
+    // Guarda de cardinalidad: sin esto, si el atributo se renombra el
+    // querySelectorAll da una NodeList vacía y el for de abajo no aserta nada.
+    expect(imgs).toHaveLength(2);
+    for (const img of imgs) {
       expect(img.getAttribute("alt")).toBe("");
       expect(img.getAttribute("aria-hidden")).toBe("true");
     }
@@ -142,7 +156,11 @@ describe("SiteNav — la tinta la decide el CSS, no React", () => {
   it("ningún link trae clases de color condicionales", () => {
     mocks.active = "galeria";
     const { container } = render(<SiteNav />);
-    for (const link of container.querySelectorAll("[data-nav-link]")) {
+    const links = container.querySelectorAll("[data-nav-link]");
+    // Guarda de cardinalidad: sin esto, si el atributo se renombra el
+    // querySelectorAll da una NodeList vacía y el for de abajo no aserta nada.
+    expect(links).toHaveLength(10);
+    for (const link of links) {
       for (const clase of ["text-white", "text-carbon", "text-terracota", "opacity-"]) {
         expect(link.className).not.toContain(clase);
       }
