@@ -84,7 +84,9 @@ describe("SiteNav — layout con el logo al centro", () => {
   it("la fila ocupa el ancho completo, sin contenedor de 1320px", () => {
     const { container } = render(<SiteNav />);
     const fila = container.querySelector("[data-nav-row]") as HTMLElement;
-    expect(fila.className).toContain("lg:px-16");
+    // El padding se achica en lg (para que entren los 5 links en la pista
+    // fija) y se restituye recién en xl — ver comentario junto a data-nav-row.
+    expect(fila.className).toContain("xl:px-16");
     expect(fila.className).not.toContain("max-w-[1320px]");
   });
 

@@ -134,7 +134,11 @@ export function SiteNav() {
             derecho caiga en la columna del medio. */}
         <div
           data-nav-row
-          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-[clamp(14px,2vw,32px)] px-5 md:px-10 lg:px-16"
+          // Padding más angosto en lg: entre 1024px y ~1186px los 5 links no
+          // entraban en la pista 1fr fija (el logo centrado obliga a que las
+          // dos pistas laterales midan lo mismo) y "Contacto" se recortaba a
+          // mitad de palabra. Se libera espacio acá y se restituye en xl.
+          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-[clamp(14px,2vw,32px)] px-5 md:px-10 lg:px-6 xl:px-16"
         >
           {/* IZQUIERDA — hamburguesa (mobile) + links (lg+).
               min-w-0 + overflow-hidden: sin eso, los links en inglés y
@@ -161,7 +165,10 @@ export function SiteNav() {
                 style={{ transform: open ? "translateY(-4px) rotate(-45deg)" : "none" }}
               />
             </button>
-            <div className="hidden lg:flex items-center gap-[30px]">{navLinks}</div>
+            {/* Gap achicado en lg por el mismo motivo que el padding de arriba:
+                con 4 gaps entre 5 links, bajarlo acá suma el ancho que falta
+                para no cortar "Contacto"; a partir de xl vuelve a 30px. */}
+            <div className="hidden lg:flex items-center gap-[16px] xl:gap-[30px]">{navLinks}</div>
           </div>
 
           {/* CENTRO — logo */}
