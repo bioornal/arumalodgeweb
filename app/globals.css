@@ -38,7 +38,6 @@ body { margin: 0; background: var(--color-marfil); color: var(--color-carbon); f
 
 /* Animaciones (las reactivamos con JS; el contenido es visible sin ellas) */
 @keyframes aruma-kb { from { transform: scale(1.12); } to { transform: scale(1.01); } }
-@keyframes aruma-cue { 0%,100% { transform: translateY(0); opacity: .5; } 50% { transform: translateY(7px); opacity: 1; } }
 
 /* Reduced motion: estado final visible, sin animación */
 @media (prefers-reduced-motion: reduce) {

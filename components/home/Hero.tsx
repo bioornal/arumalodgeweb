@@ -2,7 +2,6 @@ import { useTranslations } from "next-intl";
 import { KenBurns } from "@/components/motion/KenBurns";
 import { HeroReveal } from "@/components/motion/HeroReveal";
 import { HeroScrollFade } from "@/components/motion/HeroScrollFade";
-import { ScrollCue } from "@/components/home/ScrollCue";
 
 const HERO_IMAGE =
   "https://res.cloudinary.com/djtvjkcu6/image/upload/f_auto,q_auto,w_1920/v1781879164/ArumaLodge/Hero_bgsjtf.png";
@@ -25,7 +24,7 @@ export function Hero() {
             <img
               src={HERO_IMAGE}
               alt={t("title")}
-              className="absolute inset-0 h-full w-full object-cover object-[20%_58%] md:object-center [filter:saturate(1.08)_contrast(1.03)]"
+              className="absolute inset-0 h-full w-full object-cover object-[36%_58%] md:object-center [filter:saturate(1.08)_contrast(1.03)]"
               loading="eager"
               fetchPriority="high"
               decoding="sync"
@@ -74,13 +73,15 @@ export function Hero() {
             {t("kicker")}
           </div>
 
-          {/* H1 */}
+          {/* H1 — maxWidth acotado + text-wrap:balance fuerza dos líneas parejas
+              en vez de la escalera de tres que quedaba con 16ch.
+              md:mx-auto centra la *caja*: sin eso el maxWidth la pega a la
+              izquierda y el título queda corrido respecto del kicker y el sub. */}
           <h1
-            className="font-display font-normal leading-[1.0] text-marfil tracking-[-0.01em]"
+            className="mt-[18px] font-display font-normal leading-[1.06] text-marfil tracking-[-0.015em] text-balance md:mx-auto"
             style={{
-              fontSize: "clamp(34px,6vw,84px)",
-              margin: "16px 0 0",
-              maxWidth: "16ch",
+              fontSize: "clamp(34px,5.6vw,80px)",
+              maxWidth: "min(100%, 20ch)",
             }}
           >
             {t("title")}
@@ -101,9 +102,6 @@ export function Hero() {
         </HeroReveal>
         </HeroScrollFade>
       </div>
-
-      {/* Scroll cue */}
-      <ScrollCue />
     </header>
   );
 }
