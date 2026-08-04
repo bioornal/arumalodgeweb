@@ -88,9 +88,9 @@ describe("SiteNav — layout con el logo al centro", () => {
   it("la fila ocupa el ancho completo, sin contenedor de 1320px", () => {
     const { container } = render(<SiteNav />);
     const fila = container.querySelector("[data-nav-row]") as HTMLElement;
-    // El padding ya no es un paso por breakpoint (xl:px-16 no existe más):
-    // es un solo clamp fluido — ver comentario junto a data-nav-row.
-    expect(fila.className).toContain("px-[clamp(20px,2vw,64px)]");
+    // El padding es px-5/md:px-10 fijos hasta lg, y de ahí un clamp fluido
+    // que rampea a 64px — ver comentario junto a data-nav-row.
+    expect(fila.className).toContain("lg:px-[clamp(24px,calc(9.6vw-74px),64px)]");
     expect(fila.className).not.toContain("max-w-[1320px]");
   });
 

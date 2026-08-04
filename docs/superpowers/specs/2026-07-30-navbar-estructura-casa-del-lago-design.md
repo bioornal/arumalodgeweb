@@ -146,13 +146,17 @@ Distribución:
 - **Centro** — logo
 - **Derecha** — píldoras de idioma + RESERVAR
 
-Ancho completo a propósito, como el original: `px-[clamp(20px,2vw,64px)]` (no
-el paso fijo `px-5 / md:px-10 / lg:px-16` de esta descripción original —
-terminó siendo un valor fluido porque cinco links más las píldoras y el CTA
-tienen que entrar en la pista izquierda o derecha al cruzar `lg` en español).
-Se abandona el `max-w-[1320px] mx-auto` actual. Una barra fija que respira lee
-mejor que una "casi alineada" con el contenido, y además es lo que hace que el
-logo quede en el centro del **viewport** y no del contenedor.
+Ancho completo a propósito, como el original: `px-5 md:px-10
+lg:px-[clamp(24px,calc(9.6vw-74px),64px)]` (no el paso fijo `px-5 / md:px-10 /
+lg:px-16` de esta descripción original). Mobile y tablet quedan fijos; el
+ajuste está sólo en `lg`, que es exactamente donde cinco links más las
+píldoras y el CTA tienen que entrar en la pista izquierda o derecha en
+español: arranca apretado en 24.3px a 1024px —lo que hace falta para que
+entren— y rampea sin saltos hasta el techo de 64px a 1440px, en vez de quedar
+fijo por debajo de lo que pide el resto del sitio. Se abandona el
+`max-w-[1320px] mx-auto` actual. Una barra fija que respira lee mejor que una
+"casi alineada" con el contenido, y además es lo que hace que el logo quede en
+el centro del **viewport** y no del contenedor.
 
 Las pistas laterales llevan `min-w-0` y el grupo izquierdo `overflow-clip`:
 con `1fr_auto_1fr` y links largos en tres idiomas, sin eso el contenido empuja

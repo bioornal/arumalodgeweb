@@ -137,15 +137,14 @@ export function SiteNav() {
             derecho caiga en la columna del medio. */}
         <div
           data-nav-row
-          // Padding fluido en vez de pasos por breakpoint: los pasos anteriores
-          // (px-5/md:px-10/lg:px-6/xl:px-16) no eran monótonos —bajaban de 40px
-          // a 24px entre md y lg antes de volver a subir— porque lg:px-6 era un
-          // parche puntual para que "Contacto" no se recortara entre 1024 y
-          // ~1186px. clamp(20px,2vw,64px) es monótono por construcción y en
-          // 1024px da ~20.5px —menos que los 24px que reemplaza, con más aire
-          // para los links— sin tocar nada por debajo de los ~1000px (donde
-          // 2vw < 20px, el piso del clamp gana y queda igual al px-5 de antes).
-          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-[clamp(14px,2vw,32px)] px-[clamp(20px,2vw,64px)]"
+          // El padding baja justo en lg no por parche sino porque ahí es
+          // donde los cinco links dejan de estar ocultos y empiezan a
+          // competir por la pista lateral: lg:px-[clamp(24px,calc(9.6vw-74px),64px)]
+          // arranca en 24.3px a 1024px —el valor ya probado para que entre el
+          // español, el peor caso— y de ahí rampea sin saltos hasta el techo
+          // de 64px a 1440px, en vez de volver a subir de golpe en xl como
+          // antes. Por debajo de lg, px-5/md:px-10 quedan igual que siempre.
+          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-[clamp(14px,2vw,32px)] px-5 md:px-10 lg:px-[clamp(24px,calc(9.6vw-74px),64px)]"
         >
           {/* IZQUIERDA — hamburguesa (mobile) + links (lg+).
               min-w-0 + overflow-clip: sin eso, los links en inglés y
