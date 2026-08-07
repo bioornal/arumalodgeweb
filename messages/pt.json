@@ -251,7 +251,8 @@
     "waBookNote": "Confirmamos sua reserva na hora pelo WhatsApp",
     "waBookMessage": "Olá! Quero reservar {unit}. Tem disponibilidade?",
     "whatsappLink": "Fale conosco no WhatsApp",
-    "otherTitle": "Outras acomodações"
+    "otherTitle": "Outras acomodações",
+    "rangeUnavailable": "Essas datas não estão mais disponíveis. Escolha outras ou fale conosco pelo WhatsApp."
   },
   "meta": {
     "title": "Aruma Lodge — Apartamentos de autor em Puerto Iguazú",

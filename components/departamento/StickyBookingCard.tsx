@@ -13,6 +13,7 @@ import { isWhatsAppBookingMode, type BookingMode } from "@/lib/booking-mode";
 import { waLink } from "@/lib/contact";
 import { formatDateOnly } from "@/lib/reservation/booking";
 import { getAvailability } from "@/lib/reservation/availability";
+import { rangeHasBlocked, firstBlockedAfter } from "@/lib/reservation/range";
 import type { UnitId } from "@/lib/reservation/reducer";
 
 export function StickyBookingCard({
@@ -67,15 +68,28 @@ export function StickyBookingCard({
   }
 
   function pickDeparture(day: Date) {
-    if (checkIn && day > checkIn) {
-      setCheckOut(day);
-      setOpen(null);
-    }
+    if (!checkIn || day <= checkIn) return;
+    // Guarda de último recurso. El calendario ya deshabilita todo lo que pase
+    // del bloque ocupado, pero si la disponibilidad no llegó a cargar, el rango
+    // igual no se acepta acá.
+    if (rangeHasBlocked(checkIn, day, disabledDates)) return;
+    setCheckOut(day);
+    setOpen(null);
   }
 
   const nights =
     checkIn && checkOut ? differenceInCalendarDays(checkOut, checkIn) : 0;
   const totalAmount = nights > 0 ? nights * price : 0;
+
+  // Tope de la salida: la primera fecha ocupada después de la llegada. Sin esto
+  // el huésped elegía llegada antes del bloque y salida después, saltándoselo
+  // por encima — las dos puntas están libres y el clic era válido en ambas.
+  const maxCheckOut = checkIn ? firstBlockedAfter(checkIn, disabledDates) : null;
+
+  // Rango inválido: solo puede venir de un estado viejo (p. ej. la
+  // disponibilidad se cargó después de elegir). Bloquea el CTA.
+  const rangeBlocked =
+    checkIn !== null && checkOut !== null && rangeHasBlocked(checkIn, checkOut, disabledDates);
 
   const whatsappMode = isWhatsAppBookingMode(bookingMode);
   const ctaClass =
@@ -269,7 +283,20 @@ export function StickyBookingCard({
                   locale={dateFnsLocale}
                   defaultMonth={checkIn}
                   weekStartsOn={1}
-                  disabled={[{ before: checkIn }, ...disabledDates]}
+                  disabled={[
+                    { before: checkIn },
+                    // Todo lo posterior a la primera noche ocupada queda fuera:
+                    // así el bloque no se puede saltar.
+                    ...(maxCheckOut ? [{ after: maxCheckOut }] : []),
+                    // Esa primera noche ocupada SÍ queda elegible como salida:
+                    // las fechas de la API son NOCHES y el check-out es
+                    // exclusivo, así que irse el día que entra el próximo
+                    // huésped no pisa nada. Es el turnover, y el servidor lo
+                    // acepta; excluirlo perdería una noche vendible.
+                    ...disabledDates.filter(
+                      (d) => !maxCheckOut || d.getTime() !== maxCheckOut.getTime(),
+                    ),
+                  ]}
                   modifiers={{ picked: checkOut ? [checkOut] : [], ocupado: disabledDates }}
                   modifiersClassNames={{ picked: "rdp-aruma-end", ocupado: "rdp-aruma-ocupado" }}
                   onDayClick={pickDeparture}
@@ -292,6 +319,18 @@ export function StickyBookingCard({
           </div>
         )}
 
+        {/* Rango no disponible: se avisa acá y no en el checkout, después de
+            que el huésped cargó sus datos y la tarjeta. El servidor igual
+            responde 409 (fail-closed), pero eso es la red, no la puerta. */}
+        {rangeBlocked && (
+          <div
+            role="alert"
+            className="mt-[14px] rounded-[4px] border border-[#e0b9a6] bg-[#f7e9e2] px-4 py-3 text-[12.5px] leading-relaxed text-[#8a3b1d]"
+          >
+            {t("rangeUnavailable")}
+          </div>
+        )}
+
         {/* Book CTA */}
         {whatsappMode ? (
           <a
@@ -302,6 +341,13 @@ export function StickyBookingCard({
           >
             {t("bookCtaWhatsApp")}
           </a>
+        ) : rangeBlocked ? (
+          <span
+            aria-disabled="true"
+            className={ctaClass.replace("bg-terracota", "bg-[#d8cdbd]") + " cursor-not-allowed"}
+          >
+            {t("bookCta")}
+          </span>
         ) : (
           <Link href={bookingUrl} className={ctaClass}>
             {t("bookCta")}

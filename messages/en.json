@@ -251,7 +251,8 @@
     "waBookNote": "We confirm your booking instantly via WhatsApp",
     "waBookMessage": "Hi! I would like to book {unit}. Is it available?",
     "whatsappLink": "Message us on WhatsApp",
-    "otherTitle": "Other stays"
+    "otherTitle": "Other stays",
+    "rangeUnavailable": "Those dates are no longer available. Please pick others or message us on WhatsApp."
   },
   "meta": {
     "title": "Aruma Lodge — Signature apartments in Puerto Iguazú",
