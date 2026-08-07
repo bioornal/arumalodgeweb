@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "email:preview": "pnpm --package=tsx dlx tsx scripts/preview-email.mts .preview-emails"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

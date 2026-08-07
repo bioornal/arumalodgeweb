@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildConfirmationEmail, buildReleaseEmail } from "@/lib/reservation/email/guest-templates";
+import { CHECK_IN, CHECK_OUT } from "@/lib/site";
 
 const base = {
   code: "ARM-2026-AB12",
@@ -11,6 +12,7 @@ const base = {
   guests: 4,
   total: 480000,
   miReservaUrl: "https://aruma.test/es/mi-reserva?code=ARM-2026-AB12",
+  whatsappUrl: "https://wa.me/5493757652002?text=hola",
 } as const;
 
 describe("buildConfirmationEmail", () => {
@@ -45,6 +47,40 @@ describe("buildConfirmationEmail", () => {
     expect(out.html).not.toContain("<script>x</script>");
     expect(out.html).not.toContain("<b>u</b>");
     expect(out.html).toContain("&lt;script&gt;");
+  });
+
+  // El texto invitaba a escribir por WhatsApp pero no había ningún link que
+  // tocar: el huésped leía la invitación y no tenía a dónde ir.
+  it("el WhatsApp del texto es clickeable", () => {
+    const out = buildConfirmationEmail({ ...base, locale: "es" });
+    expect(out.html).toContain(`href="${base.whatsappUrl}"`);
+    expect(out.text).toContain(base.whatsappUrl);
+  });
+
+  it("dice los horarios de check-in y check-out", () => {
+    const out = buildConfirmationEmail({ ...base, locale: "es" });
+    for (const body of [out.html, out.text]) {
+      expect(body).toContain(CHECK_IN);
+      expect(body).toContain(CHECK_OUT);
+    }
+  });
+
+  // Gmail y Outlook bloquean imágenes por defecto. Todo dato que el huésped
+  // necesita tiene que viajar como texto, nunca dentro de una imagen.
+  it("sobrevive con las imágenes bloqueadas: los datos van como texto", () => {
+    const out = buildConfirmationEmail({ ...base, locale: "es" });
+    const sinImagenes = out.html.replace(/<img[^>]*>/g, "");
+    expect(sinImagenes).toContain("ARM-2026-AB12");
+    expect(sinImagenes).toContain("Casa Tatú");
+    expect(sinImagenes).toContain("480.000");
+    expect(sinImagenes).toContain("Reserva confirmada");
+  });
+
+  // Outlook de escritorio renderiza con el motor de Word, que ignora max-width:
+  // un div centrado se estira a toda la ventana. El ancho va en una tabla.
+  it("maqueta con tablas de ancho fijo, no divs con max-width", () => {
+    const out = buildConfirmationEmail({ ...base, locale: "es" });
+    expect(out.html).toContain('width="560"');
   });
 });
 
