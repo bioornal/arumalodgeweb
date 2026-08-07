@@ -11,7 +11,24 @@
   - Cada `git push` a `main` dispara build+deploy en Netlify (una vez conectado el repo en el dashboard).
   - Config de build en `netlify.toml` (base = raíz del repo, sin subcarpeta).
 - `.env.local` NO se sube (gitignored). Las env vars viven en Netlify (site settings) — cerca del límite de 4KB.
-- `.env.local` tiene `NEXT_PUBLIC_BOOKING_MODE=whatsapp` (reserva online pausada, CTAs derivan a WhatsApp).
+- `NEXT_PUBLIC_BOOKING_MODE` va **ausente** tanto en Netlify como en `.env.local` (ahí queda
+  comentada). Es el kill-switch de emergencia y le GANA a la DB: setearla congela el modo e
+  inutiliza el toggle de `/admin/configuracion`. La fuente de verdad es `site_settings`
+  (hoy `booking_mode='whatsapp'` → reserva online pausada, CTAs derivan a WhatsApp).
+
+## Supabase — proyecto único (NO confundir)
+- **Ref: `dckpnzkvuzrajvakiusc`** → `https://dckpnzkvuzrajvakiusc.supabase.co`.
+  Es el ÚNICO proyecto del sitio: es el que tiene Netlify en producción, el que
+  apunta `.mcp.json`, el que describe `supabase/setup.sql` y el que usa `.env.local`.
+- **NO existe ningún "proyecto nuevo".** Entre el 2026-08-04 y el 2026-08-07,
+  `.env.example` apuntó por error a `ajhthlairlqiormihlyy` (commit `3b5158d`,
+  "apunta el ejemplo al nuevo proyecto"): ese ref nunca tuvo las tablas ni fue
+  usado por nada. Revertido el 2026-08-07. Si vuelve a aparecer otro ref en
+  cualquier archivo, es un error de copiado — corregirlo a `dckpnzkvuzrajvakiusc`,
+  no "migrar".
+- Contenido verificado en producción (2026-08-07): tablas `reservations`,
+  `rate_settings` (id=1) y `site_settings` (id=1) existen y responden; buckets
+  `comprobantes` (privado) y `Aruma-fotos` (público) creados.
 
 ## Cambios recientes
 - **2026-07-20 (tarifas editables desde admin):** Nueva sección **`/admin/tarifas`**

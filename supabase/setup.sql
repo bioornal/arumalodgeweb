@@ -1,7 +1,11 @@
 -- =============================================================
 -- Aruma Lodge — setup completo de Supabase
 -- Pegar en: Dashboard → SQL Editor → New query → Run
--- Replica exacta del esquema original (proyecto dckpnzkvuzrajvakiusc)
+--
+-- Esquema del ÚNICO proyecto del sitio: ref `dckpnzkvuzrajvakiusc`.
+-- Ya está aplicado ahí (verificado 2026-08-07: las 3 tablas existen con datos).
+-- Este archivo es la referencia del esquema / red de seguridad para recrearlo,
+-- NO una migración pendiente hacia otro proyecto.
 -- =============================================================
 
 -- Trigger function: mantiene updated_at al día en cada UPDATE
