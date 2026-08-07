@@ -349,12 +349,19 @@
     "transferCbu": "CBU",
     "transferHolder": "Titular",
     "transferAmount": "Monto a transferir",
-    "transferUpload": "Subí tu comprobante (imagen o PDF)",
+    "transferUpload": "Comprobante de la transferencia",
     "transferSubmit": "Confirmar reserva",
     "transferProcessing": "Procesando…",
     "transferMissingFile": "Adjuntá el comprobante para continuar.",
     "transferErrorServer": "No pudimos procesar la reserva. Probá de nuevo.",
-    "checkStatus": "Consultá el estado de tu reserva"
+    "checkStatus": "Consultá el estado de tu reserva",
+    "transferPickFile": "Elegir archivo",
+    "transferPickHint": "JPG, PNG, WebP o PDF · hasta 6 MB",
+    "transferChangeFile": "Cambiar archivo",
+    "transferFileTooBig": "El archivo pesa {size} y el máximo son 6 MB. Probá con uno más liviano.",
+    "transferFileBadType": "Ese formato no se admite. Subí una imagen (JPG, PNG o WebP) o un PDF.",
+    "lodging": "Alojamiento",
+    "transferDiscount": "Descuento por transferencia"
   },
   "miReserva": {
     "title": "Consultá tu reserva",

@@ -1,29 +1,19 @@
 import crypto from "node:crypto";
 import { getServiceClient } from "@/lib/supabase/server";
 
+// Los límites y el chequeo de MIME viven en ./comprobante (client-safe) para que
+// el selector de archivo del checkout valide con las mismas reglas. Se re-exportan
+// acá para no romper a quien ya los importaba desde este módulo.
+export { MAX_BYTES, ALLOWED_MIME, extFor, isAllowedMime } from "./comprobante";
+export type { AllowedMime } from "./comprobante";
+
+import { extFor as extForMime } from "./comprobante";
+
 const BUCKET = "comprobantes";
-export const MAX_BYTES = 6 * 1024 * 1024;
-export const ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp", "application/pdf"] as const;
-export type AllowedMime = (typeof ALLOWED_MIME)[number];
-
-const EXT: Record<AllowedMime, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "application/pdf": "pdf",
-};
-
-export function extFor(mime: string): string {
-  return EXT[mime as AllowedMime] ?? "bin";
-}
-
-export function isAllowedMime(mime: string): mime is AllowedMime {
-  return (ALLOWED_MIME as readonly string[]).includes(mime);
-}
 
 /** Sube el archivo a comprobantes/<code>/<uuid>.<ext>. Devuelve el path. Lanza si falla. */
 export async function uploadComprobante(code: string, file: File): Promise<string> {
-  const ext = extFor(file.type);
+  const ext = extForMime(file.type);
   const path = `${code}/${crypto.randomUUID()}.${ext}`;
   const bytes = new Uint8Array(await file.arrayBuffer());
   const { error } = await getServiceClient()

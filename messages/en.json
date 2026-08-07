@@ -349,12 +349,19 @@
     "transferCbu": "CBU",
     "transferHolder": "Account holder",
     "transferAmount": "Amount to transfer",
-    "transferUpload": "Upload your receipt (image or PDF)",
+    "transferUpload": "Proof of transfer",
     "transferSubmit": "Confirm booking",
     "transferProcessing": "Processing…",
     "transferMissingFile": "Attach the receipt to continue.",
     "transferErrorServer": "We couldn't process the booking. Please try again.",
-    "checkStatus": "Check your reservation status"
+    "checkStatus": "Check your reservation status",
+    "transferPickFile": "Choose file",
+    "transferPickHint": "JPG, PNG, WebP or PDF · up to 6 MB",
+    "transferChangeFile": "Change file",
+    "transferFileTooBig": "The file is {size} and the limit is 6 MB. Please try a smaller one.",
+    "transferFileBadType": "That format is not supported. Upload an image (JPG, PNG or WebP) or a PDF.",
+    "lodging": "Accommodation",
+    "transferDiscount": "Bank transfer discount"
   },
   "miReserva": {
     "title": "Check your reservation",
