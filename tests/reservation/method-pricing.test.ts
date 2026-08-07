@@ -4,6 +4,7 @@ import {
   methodRates,
   methodTotal,
   transferSavings,
+  priceBreakdown,
 } from "@/lib/reservation/method-pricing";
 import type { RateSettings } from "@/lib/reservation/rate-settings";
 
@@ -46,26 +47,42 @@ describe("grossUp", () => {
 });
 
 describe("methodRates", () => {
-  it("card usa cardFeePct en nightly y limpieza", () => {
+  it("card usa cardFeePct en la noche", () => {
     const r = methodRates(SETTINGS, "card");
     expect(r.nightly.irupe).toBe(140900);
-    expect(r.cleaningFee).toBe(grossUp(30000, 7.7)); // 30000/0.923=32502.7 → 32600
-    expect(r.cleaningFee).toBe(32600);
   });
 
   it("transfer usa transferFeePct", () => {
     const r = methodRates(SETTINGS, "transfer");
     expect(r.nightly.irupe).toBe(136900);
-    expect(r.cleaningFee).toBe(31600); // 30000/0.95=31578.9 → 31600
+  });
+
+  // La misma tasa de limpieza aparecía en $32.600 con tarjeta y $31.600 con
+  // transferencia: el huésped comparaba las pestañas y veía dos precios para el
+  // mismo servicio, sin explicación. Ahora es el neto configurado, siempre.
+  it("la limpieza NO se grossea: mismo valor en los dos métodos", () => {
+    expect(methodRates(SETTINGS, "card").cleaningFee).toBe(30000);
+    expect(methodRates(SETTINGS, "transfer").cleaningFee).toBe(30000);
   });
 });
 
 describe("methodTotal", () => {
-  it("total = nightly grosseada × noches + limpieza grosseada", () => {
-    // card, irupe, 3 noches: 140900*3 + 32600 = 455300
-    expect(methodTotal(SETTINGS, "card", "irupe", 3)).toBe(455300);
-    // transfer: 136900*3 + 31600 = 442300
-    expect(methodTotal(SETTINGS, "transfer", "irupe", 3)).toBe(442300);
+  it("total = nightly grosseada × noches + limpieza sin grossear", () => {
+    // card, irupe, 3 noches: 140900*3 + 30000 = 452700
+    expect(methodTotal(SETTINGS, "card", "irupe", 3)).toBe(452700);
+    // transfer: 136900*3 + 30000 = 440700
+    expect(methodTotal(SETTINGS, "transfer", "irupe", 3)).toBe(440700);
+  });
+
+  it("el desglose que se muestra suma exactamente el total (modelo lineal)", () => {
+    for (const method of ["card", "transfer"] as const) {
+      for (const nights of [1, 2, 3, 7]) {
+        const r = methodRates(SETTINGS, method);
+        expect(r.nightly.irupe * nights + r.cleaningFee).toBe(
+          methodTotal(SETTINGS, method, "irupe", nights),
+        );
+      }
+    }
   });
 
   it("0 noches → 0", () => {
@@ -73,9 +90,39 @@ describe("methodTotal", () => {
   });
 });
 
+describe("priceBreakdown", () => {
+  it("las dos pestañas muestran el MISMO precio de lista", () => {
+    const card = priceBreakdown(SETTINGS, "card", "irupe", 3);
+    const tr = priceBreakdown(SETTINGS, "transfer", "irupe", 3);
+    expect(tr.nightly).toBe(card.nightly);
+    expect(tr.cleaningFee).toBe(card.cleaningFee);
+    expect(tr.listTotal).toBe(card.listTotal);
+  });
+
+  it("la única diferencia es el descuento, y cierra la cuenta", () => {
+    const card = priceBreakdown(SETTINGS, "card", "irupe", 3);
+    const tr = priceBreakdown(SETTINGS, "transfer", "irupe", 3);
+    expect(card.discount).toBe(0);
+    expect(tr.discount).toBe(transferSavings(SETTINGS, "irupe", 3));
+    expect(tr.listTotal - tr.discount).toBe(tr.total);
+  });
+
+  // Si `total` divergiera de methodTotal, el huésped vería un importe y el
+  // servidor cobraría otro.
+  it("el total mostrado es el que recalculan las rutas de cobro", () => {
+    for (const method of ["card", "transfer"] as const) {
+      for (const nights of [1, 3, 5]) {
+        expect(priceBreakdown(SETTINGS, method, "irupe", nights).total).toBe(
+          methodTotal(SETTINGS, method, "irupe", nights),
+        );
+      }
+    }
+  });
+});
+
 describe("transferSavings", () => {
   it("ahorro = totalCard − totalTransfer, positivo con card > transfer", () => {
-    expect(transferSavings(SETTINGS, "irupe", 3)).toBe(455300 - 442300);
+    expect(transferSavings(SETTINGS, "irupe", 3)).toBe(452700 - 440700);
   });
 
   it("nunca negativo aunque los pct estén invertidos", () => {

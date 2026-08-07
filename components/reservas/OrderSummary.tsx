@@ -3,8 +3,9 @@ import { format } from "date-fns";
 import type { State } from "@/lib/reservation/reducer";
 import { resolveUnit, checkoutSavings, checkoutTotal, isTestUnit } from "@/lib/reservation/test-unit";
 import type { RateSettings } from "@/lib/reservation/rate-settings";
-import { computeNights, computeSubtotal } from "@/lib/reservation/pricing";
-import { methodRates, type PaymentMethod } from "@/lib/reservation/method-pricing";
+import { computeNights } from "@/lib/reservation/pricing";
+import { priceBreakdown, type PaymentMethod } from "@/lib/reservation/method-pricing";
+import type { UnitSlug } from "@/lib/units";
 
 const money = (n: number) => "$" + new Intl.NumberFormat("es-AR").format(n);
 
@@ -19,12 +20,10 @@ export function OrderSummary({ state, settings, method = "card" }: OrderSummaryP
   const t = useTranslations("reservas");
   const unit = resolveUnit(state.unitId);
   const nights = computeNights(state.checkIn, state.checkOut);
-  const rates = methodRates(settings, method);
-  // 0 nunca se muestra: la rama de la unidad de prueba en el JSX no lee
-  // `nightly` ni `subtotal` (precio plano, sin desglose por noche).
-  const nightly = isTestUnit(state.unitId) ? 0 : rates.nightly[state.unitId];
-  const cleaningFee = rates.cleaningFee;
-  const subtotal = computeSubtotal(nightly, nights);
+  // La unidad de prueba tiene precio plano y no entra al desglose por noche.
+  const bd = isTestUnit(state.unitId)
+    ? null
+    : priceBreakdown(settings, method, state.unitId as UnitSlug, nights);
   const total = checkoutTotal(settings, method, state.unitId, nights);
   const savings = checkoutSavings(settings, state.unitId, nights);
 
@@ -98,24 +97,33 @@ export function OrderSummary({ state, settings, method = "card" }: OrderSummaryP
           <span style={{ color: "#9fb0a3" }}>Estadía de prueba</span>
           <span style={{ color: "#F8F5F0" }}>{money(total)}</span>
         </div>
-      ) : (
+      ) : bd ? (
+        /* Ambos métodos muestran el MISMO precio de lista; con transferencia se
+           suma la línea de descuento. Así la única diferencia visible entre las
+           dos pestañas es el beneficio, y la limpieza no cambia de valor. */
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14 }}>
             <span style={{ color: "#9fb0a3" }}>
-              {money(nightly)} × {nights || 0}
+              {money(bd.nightly)} × {nights || 0}
             </span>
             <span style={{ color: "#F8F5F0" }}>
-              {nights > 0 ? money(subtotal) : "—"}
+              {nights > 0 ? money(bd.lodging) : "—"}
             </span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14 }}>
             <span style={{ color: "#9fb0a3" }}>{t("cleaning")}</span>
             <span style={{ color: "#F8F5F0" }}>
-              {nights > 0 ? money(cleaningFee) : "—"}
+              {nights > 0 ? money(bd.cleaningFee) : "—"}
             </span>
           </div>
+          {nights > 0 && bd.discount > 0 && (
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14 }}>
+              <span style={{ color: "#9DBF9E" }}>{t("transferDiscount")}</span>
+              <span style={{ color: "#9DBF9E" }}>−{money(bd.discount)}</span>
+            </div>
+          )}
         </div>
-      )}
+      ) : null}
 
       {/* Total */}
       <div style={{ borderTop: "1px solid #34433a", margin: "24px 0 0" }} />

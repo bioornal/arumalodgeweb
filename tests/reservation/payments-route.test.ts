@@ -111,9 +111,10 @@ describe("POST /api/payments", () => {
     // Precio de lista = método TARJETA con la comisión ya incluida (method-pricing.ts):
     //   noche:    130.000 neto / (1 - 0,077) = 140.845,06 → redondeo ↑ a $100 = 140.900
     //   3 noches: 140.900 × 3                                              = 422.700
-    //   limpieza:  30.000 neto / (1 - 0,077) =  32.502,71 → redondeo ↑ a $100 =  32.600
-    //   total:    422.700 + 32.600                                         = 455.300
-    expect(createCardPayment.mock.calls[0][0].amount).toBe(455300);
+    //   limpieza: 30.000 tal cual — NO se grossea, para que el huésped vea
+    //             siempre el mismo importe elija el método que elija.
+    //   total:    422.700 + 30.000                                         = 452.700
+    expect(createCardPayment.mock.calls[0][0].amount).toBe(452700);
   });
 
   it("rejected → NO crea evento, responde 200 rejected", async () => {
