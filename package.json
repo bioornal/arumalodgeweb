@@ -9,7 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "email:preview": "pnpm --package=tsx dlx tsx scripts/preview-email.mts .preview-emails"
+    "email:preview": "tsx scripts/preview-email.mts .preview-emails"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -40,6 +40,7 @@
     "eslint-config-next": "16.2.9",
     "jsdom": "^29.1.1",
     "tailwindcss": "^4",
+    "tsx": "^4.23.11",
     "typescript": "^5",
     "vitest": "^4.1.8"
   },

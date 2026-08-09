@@ -2,7 +2,7 @@
  * Renderiza los emails al huésped a archivos HTML para mirarlos en el navegador.
  * No forma parte del build ni del deploy: es una herramienta de revisión visual.
  *
- *   pnpm exec vite-node scripts/preview-email.mts [carpeta-destino]
+ *   pnpm email:preview
  *
  * Sin argumento escribe en .preview-emails/ (gitignorada).
  */
