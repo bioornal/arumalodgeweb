@@ -148,11 +148,12 @@ export function SiteFooter() {
               {tf("copyright")}
             </Link>
           </span>
+          {/* Terracota clara del calendario (--rdp-accent-background-color en globals.css). */}
           <a
             href="https://selva-digital.vercel.app/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#7d776d] no-underline hover:text-marfil transition-colors duration-[250ms]"
+            className="text-[#ead3c5] font-semibold no-underline underline-offset-4 hover:underline focus:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
           >
             {tf("credit")}
           </a>
