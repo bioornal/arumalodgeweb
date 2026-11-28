@@ -152,7 +152,7 @@ export function SiteFooter() {
         <div className="mt-[14px] flex justify-center text-center text-[12px] tracking-[.04em]">
           {/* Terracota clara del calendario (--rdp-accent-background-color en globals.css). */}
           <a
-            href="https://selva-digital.vercel.app/"
+            href="https://www.selvadigitalweb.com/"
             target="_blank"
             rel="noopener noreferrer"
             className="text-[#ead3c5] font-semibold no-underline underline-offset-4 hover:underline focus:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
