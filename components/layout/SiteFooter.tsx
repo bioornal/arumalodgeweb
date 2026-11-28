@@ -18,7 +18,7 @@ export function SiteFooter() {
   const tc = useTranslations("contacto");
 
   return (
-    <footer className="bg-carbon text-arena pt-16 md:pt-[90px] pb-9">
+    <footer className="bg-carbon text-arena pt-16 md:pt-[90px] pb-24 md:pb-28">
       <div className="max-w-[1320px] mx-auto px-5 md:px-12">
         {/* Top grid — responsive */}
         <div
@@ -138,7 +138,7 @@ export function SiteFooter() {
         </div>
 
         {/* Bottom bar */}
-        <div className="flex justify-between items-center flex-wrap gap-[14px] pt-7 text-[12px] text-[#7d776d] tracking-[.04em]">
+        <div className="pt-7 text-[12px] text-[#7d776d] tracking-[.04em]">
           <span>
             <Link
               href="/admin/login"
@@ -148,6 +148,8 @@ export function SiteFooter() {
               {tf("copyright")}
             </Link>
           </span>
+        </div>
+        <div className="mt-[14px] flex justify-center text-center text-[12px] tracking-[.04em]">
           {/* Terracota clara del calendario (--rdp-accent-background-color en globals.css). */}
           <a
             href="https://selva-digital.vercel.app/"
